@@ -1,7 +1,7 @@
 #include <assert.h>
 
-#include "../include/bin_tree.h"
-#include "../include/create_node.h"
+#include "../../include/bin_tree.h"
+#include "../../include/create_node.h"
 
 
 token_s* new_token(token_type_e type, token_data_u data) {

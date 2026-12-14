@@ -7,10 +7,10 @@
 #include "debugging.h"
 #include "bin_tree.h"
 
-typedef node_s** stack_element_t;                      // Введите между typedef и stack_element_t тип данных стека
-#define STK_MODIFIER    "%p"                           // Введите после stk модификатор вывода типа данных стека
-#define POISON_MODIFIER "%p"
-const   stack_element_t POISON = (node_s**)0xBAADF00D; // Введите редко (желательно никогда не) встречающиеся значение в стеке
+typedef double stack_element_t;                      // Введите между typedef и stack_element_t тип данных стека
+#define STK_MODIFIER    "%lg"                           // Введите после stk модификатор вывода типа данных стека
+#define POISON_MODIFIER "%x"
+const   stack_element_t POISON = (double)0xBAADF00D; // Введите редко (желательно никогда не) встречающиеся значение в стеке
 
 
 #define LOWER_COEF  4
@@ -19,8 +19,8 @@ const   stack_element_t POISON = (node_s**)0xBAADF00D; // Введите ред�
 const size_t        COUNT_CANARY      = 2;
 const size_t        COUNT_LEFT_CANARY = 1;
 const size_t        CANARY_SIZE       = 1;  // единица измерения - sizeof(stack_elemnet)
-const stack_element_t LEFT_CANARY       = (node_s**)0xDEADBABE;
-const stack_element_t RIGHT_CANARY      = (node_s**)0xBADCAFE;
+const stack_element_t LEFT_CANARY       = (double)0xDEADBABE;
+const stack_element_t RIGHT_CANARY      = (double)0xBADCAFE;
 
 #define TO_STR(val) #val
 

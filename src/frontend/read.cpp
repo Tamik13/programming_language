@@ -5,11 +5,12 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-#include "../include/bin_tree.h"
-#include "../include/create_node.h"
+#include "../../include/bin_tree.h"
+#include "../../include/create_node.h"
 
 struct var_s {
-
+    char* name;
+    double value;
 };
 
 struct text_info_s {
@@ -20,6 +21,9 @@ struct text_info_s {
     token_s** token_arr;
     size_t    count_tokens;
     token_s** cur_token;
+
+    var_s* var_table;
+    size_t var_table_size;
 };
 
 ssize_t lexical_analysis(text_info_s* text_info);
@@ -124,7 +128,7 @@ token_s* lex_num(text_info_s* text_info) {
 
     text_info->cur_symbol = end_num;
 
-    return new_token(NUM_T, {.value = val});
+    return new_token(CONST_T, {.value = val});
 }
 
 
@@ -252,7 +256,17 @@ node_s* get_primary_expression(text_info_s* text_info) {
         return val;
 
     } else {
-        return get_identifier(text_info);
+        switch (token->type) {
+            case VAR_T:
+                return get_identifier(text_info);
+
+            case CONST_T:
+                return get_const(text_info);
+
+            default:
+                LOG_ERROR("incorrect switch");
+                return NULL;
+        }
     }
 }
 
@@ -260,10 +274,6 @@ node_s* get_identifier(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
     token_s* token = *text_info->cur_token;
-
-    if (token->type == NUM_T) {
-        return get_const(text_info);
-    }
 
     LOG_OK("");
     return new_node(TYPE_VAR, {.name = token->data.name}, NULL, NULL);
