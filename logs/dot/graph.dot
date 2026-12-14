@@ -1,0 +1,20 @@
+digraph {
+	bgcolor="#1d2021";
+	nodesep=0.6
+	rank_sep=1.0
+	node0x603000001e10 [style=filled; shape=Mrecord;  fillcolor="#d8a657"; label= " data = ; | type = state"]
+	node0x603000001e10 -> node0x603000001de0 [color="#a9b665"]
+	node0x603000001e10 -> node0x603000001ed0 [color="#ea6962"]
+	node0x603000001de0 [style=filled; shape=Mrecord;  fillcolor="#7daea3"; label= " data = + | type = operation"]
+	node0x603000001de0 -> node0x603000001d80 [color="#a9b665"]
+	node0x603000001de0 -> node0x603000001db0 [color="#ea6962"]
+	node0x603000001d80 [style=filled; shape=Mrecord;  fillcolor="#ea6962"; label= " data = 12 | type = const"]
+	node0x603000001db0 [style=filled; shape=Mrecord;  fillcolor="#ea6962"; label= " data = 1 | type = const"]
+	node0x603000001ed0 [style=filled; shape=Mrecord;  fillcolor="#d8a657"; label= " data = ; | type = state"]
+	node0x603000001ed0 -> node0x603000001ea0 [color="#a9b665"]
+	node0x603000001ea0 [style=filled; shape=Mrecord;  fillcolor="#7daea3"; label= " data = + | type = operation"]
+	node0x603000001ea0 -> node0x603000001e40 [color="#a9b665"]
+	node0x603000001ea0 -> node0x603000001e70 [color="#ea6962"]
+	node0x603000001e40 [style=filled; shape=Mrecord;  fillcolor="#ea6962"; label= " data = 67 | type = const"]
+	node0x603000001e70 [style=filled; shape=Mrecord;  fillcolor="#ea6962"; label= " data = 2 | type = const"]
+}
