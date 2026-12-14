@@ -1,5 +1,5 @@
-#ifndef _BIN_TREE
-#define _BIN_TREE
+#ifndef _BIN_TREE_H
+#define _BIN_TREE_H
 
 #include "../include/debugging.h"
 
@@ -7,17 +7,21 @@ typedef double bin_tree_elem;
 #define BNT_MDF "%lg"
 
 enum elem_type_e {
-    TYPE_STATE, TYPE_OP, TYPE_VAR, TYPE_CONST, NAT
+    TYPE_KEYWORD, TYPE_STATE, TYPE_OP, TYPE_VAR, TYPE_CONST, NAT
 };
 
 enum op_type_e {
     OP_MUL, OP_PLUS, OP_MINUS, OP_DIV, OP_COS, OP_SIN,
 };
 
+enum keyword_e {
+    IF_K, WHILE_K
+};
+
 enum token_type_e {
-    MUL_T, PL_T, MIN_T, DIV_T, EXP_T, LN_T, CONST_T,
-    COS_T, SIN_T, RPAR_T, LPAR_T, SEMICOL_T, VAR_T,
-    LBRA_T, RBRA_T, EOF_T
+    MUL_T, PL_T, MIN_T, DIV_T, CONST_T,
+    COS_T, SIN_T, RPAR_T, LPAR_T, SEMICOL_T,
+    VAR_T, LBRA_T, RBRA_T, EOF_T, IF_T
 };
 
 union token_data_u {
@@ -28,6 +32,7 @@ union token_data_u {
 union data_elem_u {
     double      konst;
     op_type_e   op;
+    keyword_e   keyword;
     const char* name;
 };
 
@@ -61,7 +66,7 @@ void dot_print_bin_tree(node_s* node, FILE* dot_file);
 void dot_init_node     (FILE* const dot_file, const node_s* const node);
 void dot_init_edge     (FILE* const dot_file, const node_s* const first_node, const node_s* const second_node, const char* const color);
 
-char        math_hash_to_char  (unsigned long hash);
+char        op_to_char  (unsigned long hash);
 const char* elem_type_to_string(elem_type_e   elem_type);
 
 #endif

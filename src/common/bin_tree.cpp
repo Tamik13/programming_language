@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../../include/bin_tree.h"
+#include "../../include/write.h"
 
 error_code_e bin_tree_assign(bin_tree_s* const bin_tree) {
     assert(bin_tree != NULL);
@@ -215,10 +216,11 @@ void dot_init_node(FILE* const dot_file, const node_s* const node) {
     assert(dot_file != NULL);
     assert(node     != NULL);
 
-    if      (node->type == TYPE_OP)    fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" AQUA_HX "\"; label= \" data = %c | type = %s\"]\n", (void*)node, math_hash_to_char(node->data.op), elem_type_to_string(node->type));
-    else if (node->type == TYPE_CONST) fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" RED_HX "\"; label= \" data = %lg | type = %s\"]\n", (void*)node, node->data.konst,                 elem_type_to_string(node->type));
-    else if (node->type == TYPE_STATE) fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" HONEY_YELLOW_HX "\"; label= \" data = ; | type = %s\"]\n", (void*)node,                            elem_type_to_string(node->type));
-    else                               fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" GREEN_HX "\"; label= \" data = x | type = %s\"]\n", (void*)node,                                   elem_type_to_string(node->type));
+    if      (node->type == TYPE_OP)      fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" AQUA_HX         "\"; label= \" data = %s | type = %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
+    else if (node->type == TYPE_CONST)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" RED_HX          "\"; label= \" data = %s | type = %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
+    else if (node->type == TYPE_STATE)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" HONEY_YELLOW_HX "\"; label= \" data = %s | type = %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
+    else if (node->type == TYPE_KEYWORD) fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" HONEY_YELLOW_HX "\"; label= \" data = %s | type = %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
+    else                                 fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" GREEN_HX        "\"; label= \" data = %s | type = %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
 
     return;
 }
@@ -234,7 +236,7 @@ void dot_init_edge(FILE* const dot_file, const node_s* const first_node, const n
 }
 
 
-char math_hash_to_char(unsigned long hash) {
+char op_to_char(unsigned long hash) {
 
     switch (hash) {
 
@@ -277,6 +279,9 @@ const char* elem_type_to_string(elem_type_e elem_type) {
 
         case TYPE_STATE:
             return "state";
+
+        case TYPE_KEYWORD:
+            return "keyword";
 
         case NAT:
         default:

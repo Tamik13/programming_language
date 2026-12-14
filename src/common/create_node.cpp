@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <math.h>
 
 #include "../../include/bin_tree.h"
 #include "../../include/create_node.h"
@@ -31,7 +32,8 @@ void init_node(node_s* node, elem_type_e type, data_elem_u value, node_s* left, 
             break;
 
         case TYPE_STATE:
-            node->data.konst = value.konst;
+        case TYPE_KEYWORD:
+            node->data.konst = NAN;
             break;
 
         case NAT:

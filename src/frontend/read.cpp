@@ -7,39 +7,22 @@
 
 #include "../../include/bin_tree.h"
 #include "../../include/create_node.h"
-
-struct var_s {
-    char* name;
-    double value;
-};
-
-struct text_info_s {
-    char*  string;
-    size_t str_size;
-    char*  cur_symbol;
-
-    token_s** token_arr;
-    size_t    count_tokens;
-    token_s** cur_token;
-
-    var_s* var_table;
-    size_t var_table_size;
-};
+#include "../../include/read.h"
+#include "../../include/write.h"
 
 ssize_t lexical_analysis(text_info_s* text_info);
 
 token_s* lex_num     (text_info_s* text_info);
-token_s* lex_math_fun(text_info_s* text_info);
+token_s* lex_keywords(text_info_s* text_info);
 
 node_s* get_statement_list           (text_info_s* text_info);
 node_s* get_statement                (text_info_s* text_info);
+node_s* get_selection_statement      (text_info_s* text_info);
 node_s* get_additive_statement       (text_info_s* text_info);
 node_s* get_multiplicative_expression(text_info_s* text_info);
 node_s* get_primary_expression       (text_info_s* text_info);
 node_s* get_identifier               (text_info_s* text_info);
 node_s* get_const                    (text_info_s* text_info);
-
-ssize_t read_to_buffer(const char* const file_name, char** buffer);
 
 error_code_e syntax_error(const char* const message);
 
@@ -50,6 +33,11 @@ int main() { // TODO remove main
 
     text_info.str_size   = read_to_buffer("./code.txt", &text_info.string);
     text_info.cur_symbol = text_info.string;
+
+    if (text_info.str_size == -1) {
+        LOG_ERROR("cant read ./code.txt");
+        return ERROR_DURING_READ;
+    }
 
     lexical_analysis(&text_info);
     text_info.cur_token = text_info.token_arr;
@@ -90,7 +78,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
             case '-': (text_info->token_arr)[text_info->count_tokens++] = new_token(MIN_T, {.value = NAN}); text_info->cur_symbol++; break;
             case '*': (text_info->token_arr)[text_info->count_tokens++] = new_token(MUL_T, {.value = NAN}); text_info->cur_symbol++; break;
             case '/': (text_info->token_arr)[text_info->count_tokens++] = new_token(DIV_T, {.value = NAN}); text_info->cur_symbol++; break;
-// TODO сократить
+            // TODO сократить
             case '(': (text_info->token_arr)[text_info->count_tokens++] = new_token(LPAR_T, {.value = NAN}); text_info->cur_symbol++; break;
             case ')': (text_info->token_arr)[text_info->count_tokens++] = new_token(RPAR_T, {.value = NAN}); text_info->cur_symbol++; break;
 
@@ -102,7 +90,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
                 break;
 
             default:
-                (text_info->token_arr)[text_info->count_tokens] = lex_math_fun(text_info);
+                (text_info->token_arr)[text_info->count_tokens] = lex_keywords(text_info);
 
                 if ((text_info->token_arr)[text_info->count_tokens] == NULL) return syntax_error("incorrect symbol");
                 text_info->count_tokens++;
@@ -132,27 +120,14 @@ token_s* lex_num(text_info_s* text_info) {
 }
 
 
-token_s* lex_math_fun(text_info_s* text_info) {
-    assert(text_info != NULL); // TODO verify
+token_s* lex_keywords(text_info_s* text_info) {
+    assert(text_info != NULL);
 
-    int is_sin = strncmp(text_info->cur_symbol, "sin", sizeof("sin") - 1);
-    int is_cos = strncmp(text_info->cur_symbol, "cos", sizeof("cos") - 1);
-    int is_ln  = strncmp(text_info->cur_symbol, "ln",  sizeof("ln")  - 1);
+    int is_if = strncmp(text_info->cur_symbol, "if", sizeof("if") - 1);
 
-
-    if (is_sin == 0) {
-        text_info->cur_symbol += 3;
-        return new_token(SIN_T, {.value = NAN});
-    }
-
-    if (is_cos == 0) {
-        text_info->cur_symbol += 3;
-        return new_token(COS_T, {.value = NAN});
-    }
-
-    if (is_ln == 0) {
+    if (is_if == 0) {
         text_info->cur_symbol += 2;
-        return new_token(LN_T, {.value = NAN});
+        return new_token(IF_T, {.value = NAN});
     }
 
     return NULL;
@@ -160,9 +135,9 @@ token_s* lex_math_fun(text_info_s* text_info) {
 
 
 node_s* get_statement_list(text_info_s* text_info) {
+    token_arr_dmp(text_info);
     node_s* first_state = new_node(TYPE_STATE, {.konst = NAN}, get_statement(text_info), NULL);
     node_s** last_state = &first_state->right;
-
 
     while ((*text_info->cur_token)->type != RBRA_T && (*text_info->cur_token)->type != EOF_T) {
         *last_state = new_node(TYPE_STATE, {.konst = NAN}, get_statement(text_info), NULL);
@@ -176,10 +151,13 @@ node_s* get_statement_list(text_info_s* text_info) {
 node_s* get_statement(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
-    node_s*  val = get_additive_statement(text_info);
-    token_s* token = *text_info->cur_token;
+    if ((*text_info->cur_token)->type == IF_T) {
+        return get_selection_statement(text_info);
+    }
 
-    if (token->type != SEMICOL_T) {
+    node_s* val = get_additive_statement(text_info);
+
+    if ((*text_info->cur_token)->type != SEMICOL_T) {
         syntax_error("expected ;");
     }
 
@@ -187,6 +165,34 @@ node_s* get_statement(text_info_s* text_info) {
 
     LOG_OK("");
     return val;
+}
+
+
+node_s* get_selection_statement(text_info_s* text_info) {
+    assert(text_info != NULL); // TODO verify
+
+
+    if ((*text_info->cur_token)->type == IF_T) {
+        node_s* condition = NULL;
+        node_s* body      = NULL;
+
+        text_info->cur_token++;
+
+        if ((*text_info->cur_token)->type != LPAR_T) syntax_error("expected '(' after if");
+        text_info->cur_token++;
+
+        condition = get_additive_statement(text_info);
+
+        if ((*text_info->cur_token)->type != RPAR_T) syntax_error("expected ')' after if");
+        text_info->cur_token++;
+
+        body = get_statement(text_info);
+
+        return new_node(TYPE_KEYWORD, {.keyword = IF_K}, condition, body);
+    }
+
+    syntax_error("expected selection statement");
+    return NULL;
 }
 
 
@@ -257,6 +263,7 @@ node_s* get_primary_expression(text_info_s* text_info) {
 
     } else {
         switch (token->type) {
+
             case VAR_T:
                 return get_identifier(text_info);
 
@@ -274,6 +281,7 @@ node_s* get_identifier(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
     token_s* token = *text_info->cur_token;
+    text_info->cur_token++;
 
     LOG_OK("");
     return new_node(TYPE_VAR, {.name = token->data.name}, NULL, NULL);
