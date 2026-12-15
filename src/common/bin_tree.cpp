@@ -4,8 +4,8 @@
 #include <fcntl.h>
 #include <string.h>
 
-#include "../../include/bin_tree.h"
-#include "../../include/write.h"
+#include "../../include/common/bin_tree.h"
+#include "../../include/frontend/write.h"
 
 error_code_e bin_tree_assign(bin_tree_s* const bin_tree) {
     assert(bin_tree != NULL);
@@ -99,7 +99,6 @@ void bin_tree_dmp(bin_tree_s* const bin_tree) {
         return;
     #endif
 
-    error_code_e error_code = INIT_VALUE;
     if (bin_tree->count_nodes > 0) {
         bin_tree_img(bin_tree);
     }

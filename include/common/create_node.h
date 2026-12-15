@@ -1,7 +1,7 @@
 #ifndef _CREATE_NODE_H
 #define _CREATE_NODE_H
 
-#include "../include/bin_tree.h"
+#include "../../include/common/bin_tree.h"
 
 token_s* new_token(token_type_e type, token_data_u data);
 
@@ -24,7 +24,7 @@ node_s* zero_node ();
 node_s* one_node  ();
 node_s* m_one_node();
 
-node_s* var_node  (char* node);
+node_s* var_node(char* node);
 
 ssize_t count_nodes(node_s* node);
 

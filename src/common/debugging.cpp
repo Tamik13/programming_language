@@ -6,7 +6,7 @@
 #include <time.h>
 #include <sys/stat.h>
 
-#include "../../include/debugging.h"
+#include "../../include/common/debugging.h"
 
 const char* const LOG_FILE_NAME   = "./logs/log.html";
 FILE*             GLOBAL_LOG_FILE = NULL;

@@ -1,13 +1,13 @@
 #ifndef _BIN_TREE_H
 #define _BIN_TREE_H
 
-#include "../include/debugging.h"
+#include "../../include/common/debugging.h"
 
 typedef double bin_tree_elem;
 #define BNT_MDF "%lg"
 
 enum elem_type_e {
-    TYPE_KEYWORD, TYPE_STATE, TYPE_OP, TYPE_VAR, TYPE_CONST, NAT
+    TYPE_KEYWORD, TYPE_STATE, TYPE_OP, TYPE_VAR, TYPE_FUN, TYPE_CONST, NAT
 };
 
 enum op_type_e {
@@ -15,13 +15,28 @@ enum op_type_e {
 };
 
 enum keyword_e {
-    IF_K, WHILE_K
+    IF_K, WHILE_K, INIT_K
 };
 
 enum token_type_e {
-    MUL_T, PL_T, MIN_T, DIV_T, CONST_T,
-    COS_T, SIN_T, RPAR_T, LPAR_T, SEMICOL_T,
-    VAR_T, LBRA_T, RBRA_T, EOF_T, IF_T
+    MUL_T     = 0,
+    PL_T      = 1,
+    MIN_T     = 2,
+    DIV_T     = 3,
+    CONST_T   = 4,
+    COS_T     = 5,
+    SIN_T     = 6,
+    RPAR_T    = 7,
+    LPAR_T    = 8,
+    SEMICOL_T = 9,
+    LBRA_T    = 10,
+    RBRA_T    = 11,
+    EOF_T     = 12,
+    IF_T      = 13,
+    INIT_T    = 14,
+    DEF_T     = 15,
+    IDENT_T   = 16,
+    WHILE_T   = 17
 };
 
 union token_data_u {

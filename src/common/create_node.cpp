@@ -1,8 +1,8 @@
 #include <assert.h>
 #include <math.h>
 
-#include "../../include/bin_tree.h"
-#include "../../include/create_node.h"
+#include "../../include/common/bin_tree.h"
+#include "../../include/common/create_node.h"
 
 
 token_s* new_token(token_type_e type, token_data_u data) {
@@ -32,8 +32,11 @@ void init_node(node_s* node, elem_type_e type, data_elem_u value, node_s* left, 
             break;
 
         case TYPE_STATE:
-        case TYPE_KEYWORD:
             node->data.konst = NAN;
+            break;
+
+        case TYPE_KEYWORD:
+            node->data.keyword = value.keyword;
             break;
 
         case NAT:

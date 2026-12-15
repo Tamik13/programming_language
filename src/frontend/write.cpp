@@ -1,6 +1,24 @@
 #include <assert.h>
 
-#include "../../include/write.h"
+#include "../../include/frontend/write.h"
+
+void print_postorder(FILE* file, node_s* node) {
+    if (node == NULL) {
+        fprintf(file, "(NULL)");
+        return;
+    }
+
+    fprintf(file, "(%s", node_to_str(node));
+
+    if (node->left != NULL || node->left != NULL) {
+        print_postorder(file, node->left);
+        print_postorder(file, node->right);
+    }
+
+    fprintf(file, ")");
+
+    return;
+}
 
 const char* token_to_str(const token_s* const token) {
     assert(token != NULL);
@@ -41,7 +59,7 @@ const char* token_to_str(const token_s* const token) {
         case SEMICOL_T:
             return ";";
 
-        case VAR_T:
+        case IDENT_T:
             return token->data.name;
 
         case LBRA_T:
@@ -56,7 +74,11 @@ const char* token_to_str(const token_s* const token) {
         case IF_T:
             return "if";
 
+        case INIT_T:
+            return "init";
+
         default:
+            $(token->type)
             LOG_ERROR("incorrect switch");
             return NULL;
     }
@@ -76,6 +98,9 @@ const char* node_to_str(const node_s* const node) {
 
                 case WHILE_K:
                     return "while";
+
+                case INIT_K:
+                    return "init";
 
                 default:
                     LOG_ERROR("incorrect switch");
