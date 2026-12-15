@@ -20,6 +20,7 @@ clang++ -std=c++20 -O1 -g3 \
   ../PROGRAMMING_LANGUAGE/src/frontend/lexer.cpp \
   ../PROGRAMMING_LANGUAGE/src/frontend/parser.cpp \
   ../PROGRAMMING_LANGUAGE/src/main.cpp \
+  ../PROGRAMMING_LANGUAGE/src/backend/reader.cpp \
   -o /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/bin/dbg_version
 
 ../PROGRAMMING_LANGUAGE/bin/dbg_version

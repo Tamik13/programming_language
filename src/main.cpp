@@ -4,6 +4,7 @@
 #include "../include/frontend/parser.h"
 #include "../include/frontend/write.h"
 #include "../include/frontend/lexer.h"
+#include "../include/backend/reader.h"
 
 int main () {
     SAFE_CALL( log_start(), )
@@ -29,7 +30,22 @@ int main () {
 
     bin_tree_dmp(&op_tree);
 
-    print_postorder(stderr, op_tree.root);
+    FILE* postorder_file = fopen("./src/postorder.txt", "w");
+
+    print_postorder(postorder_file, op_tree.root);
+
+    fclose(postorder_file);
+
+    char* str_postorder = NULL;
+    size_t str_size = read_to_buffer("./src/postorder.txt", &str_postorder);
+
+    $(str_postorder)
+    bin_tree_s new_tree = {};
+    read_postorder(str_postorder + 1, str_size - 2, &new_tree.root);
+    new_tree.count_nodes = count_nodes(new_tree.root);
+
+    $(new_tree.root->type)
+    bin_tree_dmp(&new_tree);
 
     free(text_info.string);
     free(text_info.token_arr);
