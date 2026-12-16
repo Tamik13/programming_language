@@ -79,7 +79,7 @@ int main() {
         return error_code;
     }
 
-    error_code = processor_load_program(&cpu, "../PROCESSOR/bytecode");
+    error_code = processor_load_program(&cpu, "./src/backend/bytecode.txt");
     if (error_code != SUCCESS) {
         PRINT_ERROR(error_code);
         return error_code;

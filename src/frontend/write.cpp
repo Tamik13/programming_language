@@ -77,6 +77,9 @@ const char* token_to_str(const token_s* const token) {
         case INIT_T:
             return "init";
 
+        case EQU_T:
+            return "=";
+
         default:
             $(token->type)
             LOG_ERROR("incorrect switch");
@@ -127,6 +130,9 @@ const char* node_to_str(const node_s* const node) {
 
                 case OP_SIN:
                     return "sin";
+
+                case OP_EQU:
+                    return "=";
 
                 default:
                     LOG_ERROR("incorrect switch");

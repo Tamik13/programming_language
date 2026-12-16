@@ -1,6 +1,10 @@
+push 1
+pop [0]
 push [0]
 push [0]
 mul
+push 2
+pop [1]
 push [1]
 push [0]
 div

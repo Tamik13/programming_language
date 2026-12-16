@@ -76,6 +76,13 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
             init_type(op_tree, tables, &(*node)->left);
             init_type(op_tree, tables, &(*node)->right);
             return;
+
+        case '=':
+            (*node)->type = TYPE_OP;
+            (*node)->data.op = OP_EQU;
+            init_type(op_tree, tables, &(*node)->left);
+            init_type(op_tree, tables, &(*node)->right);
+            return;
     }
 
     if (is_str_equal((*node)->data.name, ";")) {
@@ -193,6 +200,13 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
                     fprintf(asm_file, "mul\n");
                     fprintf(asm_file, "add\n");
                     return;
+
+                case OP_EQU: {
+                    assert((*node)->left->type == TYPE_VAR);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    var_s* var = find_var(tables->var_table, tables->var_table_size, (*node)->left->data.name);
+                    fprintf(asm_file, "pop [%zu]\n", var->addr);
+                }
 
                 default:
                     LOG_ERROR("incorrect switch");

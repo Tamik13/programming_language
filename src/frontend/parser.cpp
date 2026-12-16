@@ -8,6 +8,7 @@
 
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
+#include "../../include/frontend/write.h"
 #include "../../include/frontend/parser.h"
 
 #define CUR_TOKEN        *text_info->cur_token // TODO DSL
@@ -16,6 +17,7 @@
 node_s* get_statement_list           (text_info_s* text_info);
 node_s* get_statement                (text_info_s* text_info);
 node_s* get_expression_statement     (text_info_s* text_info);
+node_s* get_declaration_statement    (text_info_s* text_info);
 node_s* get_selection_statement      (text_info_s* text_info);
 node_s* get_additive_statement       (text_info_s* text_info);
 node_s* get_multiplicative_expression(text_info_s* text_info);
@@ -125,7 +127,11 @@ node_s* get_statement(text_info_s* text_info) {
         return node;
     }
 
-    node_s* val = get_additive_statement(text_info);
+    if ((*(text_info->cur_token + 1))->type == EQU_T) {
+        return get_declaration_statement(text_info);
+    }
+
+    node_s* node = get_additive_statement(text_info);
 
     if ((*text_info->cur_token)->type != SEMICOL_T) {
         syntax_error("expected ;");
@@ -134,7 +140,7 @@ node_s* get_statement(text_info_s* text_info) {
     text_info->cur_token++;
 
     LOG_OK("");
-    return val;
+    return node;
 }
 
 
@@ -150,6 +156,22 @@ node_s* get_expression_statement(text_info_s* text_info) {
 
     syntax_error("expected expression");
     return NULL;
+}
+
+
+node_s* get_declaration_statement(text_info_s* text_info) {
+    assert(text_info != NULL);
+
+    node_s* lhs = get_identifier(text_info);
+
+    if ((*text_info->cur_token)->type != EQU_T) {
+        syntax_error("expected =");
+        return NULL;
+    }
+    text_info->cur_token++;
+    node_s* rhs = get_statement(text_info);
+
+    return new_node(TYPE_OP, {.op = OP_EQU}, lhs, rhs);
 }
 
 

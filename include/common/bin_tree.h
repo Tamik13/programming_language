@@ -11,7 +11,7 @@ enum elem_type_e {
 };
 
 enum op_type_e {
-    OP_MUL, OP_PLUS, OP_MINUS, OP_DIV, OP_COS, OP_SIN,
+    OP_MUL, OP_PLUS, OP_MINUS, OP_DIV, OP_COS, OP_SIN, OP_EQU
 };
 
 enum keyword_e {
@@ -36,7 +36,8 @@ enum token_type_e {
     INIT_T    = 14,
     DEF_T     = 15,
     IDENT_T   = 16,
-    WHILE_T   = 17
+    WHILE_T   = 17,
+    EQU_T     = 18,
 };
 
 union token_data_u {
