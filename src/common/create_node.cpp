@@ -39,6 +39,14 @@ void init_node(node_s* node, elem_type_e type, data_elem_u value, node_s* left, 
             node->data.keyword = value.keyword;
             break;
 
+        case TYPE_PARAM:
+            node->data.name = value.name;
+            break;
+
+        case TYPE_FUN:
+            node->data.name = value.name;
+            break;
+
         case NAT:
         default:
             LOG_ERROR("Incorrect switch");

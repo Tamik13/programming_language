@@ -11,10 +11,10 @@
 
 #define LAST_VOID_TOKEN  (text_info->token_arr)[text_info->count_tokens]
 #define LEX_TOKEN(TOKEN) {(text_info->token_arr)[text_info->count_tokens++] = new_token(TOKEN,  {}); text_info->cur_symbol++;}
-#define CUR_SYMBOL       *text_info->cur_symbol
-#define CUR_SYMBOL_ADDR   text_info->cur_symbol
-#define CUR_TOKEN_ADDR    text_info->cur_token
-#define CUR_SYMBOL_IND    (size_t)(text_info->cur_symbol - text_info->string)
+#define CUR_SYMBOL      *text_info->cur_symbol
+#define CUR_SYMBOL_ADDR  text_info->cur_symbol
+#define CUR_TOKEN_ADDR   text_info->cur_token
+#define CUR_SYMBOL_IND   (size_t)(text_info->cur_symbol - text_info->string)
 
 token_s* lex_const     (text_info_s* text_info);
 token_s* lex_keywords  (text_info_s* text_info);
@@ -34,7 +34,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
     }
 
     while (CUR_SYMBOL_IND < text_info->str_size) {
-
+        $(CUR_SYMBOL)
         LAST_VOID_TOKEN = lex_const(text_info);
 
         if (LAST_VOID_TOKEN != NULL) {
@@ -48,15 +48,18 @@ ssize_t lexical_analysis(text_info_s* text_info) {
                 CUR_SYMBOL_ADDR++;
                 break;
 
-            case '+': LEX_TOKEN(PL_T)  break;
-            case '-': LEX_TOKEN(MIN_T) break;
-            case '*': LEX_TOKEN(MUL_T) break;
-            case '/': LEX_TOKEN(DIV_T) break;
-            case '=': LEX_TOKEN(EQU_T) break;
+            case '+': LEX_TOKEN(PL_T)   break;
+            case '-': LEX_TOKEN(MIN_T)  break;
+            case '*': LEX_TOKEN(MUL_T)  break;
+            case '/': LEX_TOKEN(DIV_T)  break;
+            case '=': LEX_TOKEN(EQU_T)  break;
+            case '{': LEX_TOKEN(LBRA_T) break;
+            case '}': LEX_TOKEN(RBRA_T) break;
 
             case '(': LEX_TOKEN(LPAR_T) break;
             case ')': LEX_TOKEN(RPAR_T) break;
 
+            case ',': LEX_TOKEN(COMMA_T) break;
             case ';': LEX_TOKEN(SEMICOL_T) break;
 
             default:
@@ -74,7 +77,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
                         continue;
                 }
 
-                return syntax_error("incorrect symbol");
+                return syntax_error(LAST_VOID_TOKEN, "incorrect symbol");
         }
     }
 

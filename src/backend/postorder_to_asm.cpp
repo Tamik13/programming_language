@@ -4,6 +4,7 @@
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
 #include "../../include/common/symbol_table.h"
+#include "../../include/frontend/write.h"
 
 void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
     assert(str_postorder != NULL);
@@ -140,7 +141,7 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
 
 void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
     assert(tables != NULL);
-    assert(node != NULL);
+    assert(node   != NULL);
     static size_t label_id = 0; // TODO dsl
 
     if ((*node) == NULL) return;
@@ -168,6 +169,7 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
                     return;
 
                 default:
+                    $(node_to_str(*node))
                     LOG_ERROR("incorrect switch");
                     return;
             }
@@ -206,9 +208,11 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
                     gen_asm(asm_file, tables, &(*node)->right);
                     var_s* var = find_var(tables->var_table, tables->var_table_size, (*node)->left->data.name);
                     fprintf(asm_file, "pop [%zu]\n", var->addr);
+                    return;
                 }
 
                 default:
+                    $(node_to_str(*node))
                     LOG_ERROR("incorrect switch");
                     return;
             }
@@ -222,6 +226,10 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
             fprintf(asm_file, "push [%zu]\n", var->addr);
             return;
         }
+
+        default:
+            $(node_to_str(*node))
+            LOG_ERROR("incorrect switch");
 
     }
 

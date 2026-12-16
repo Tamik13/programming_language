@@ -44,12 +44,6 @@ const char* token_to_str(const token_s* const token) {
             return str_num;
         }
 
-        case COS_T:
-            return "cos";
-
-        case SIN_T:
-            return "sin";
-
         case RPAR_T:
             return ")";
 
@@ -80,8 +74,13 @@ const char* token_to_str(const token_s* const token) {
         case EQU_T:
             return "=";
 
+        case DEF_T:
+            return "def";
+
+        case RET_T:
+            return "return";
+
         default:
-            $(token->type)
             LOG_ERROR("incorrect switch");
             return NULL;
     }
@@ -104,6 +103,12 @@ const char* node_to_str(const node_s* const node) {
 
                 case INIT_K:
                     return "init";
+
+                case DEF_K:
+                    return "def";
+
+                case RET_K:
+                    return "return";
 
                 default:
                     LOG_ERROR("incorrect switch");
@@ -151,6 +156,12 @@ const char* node_to_str(const node_s* const node) {
             return ";";
 
         case TYPE_VAR:
+            return node->data.name;
+
+        case TYPE_PARAM:
+            return node->data.name;
+
+        case TYPE_FUN:
             return node->data.name;
 
         case NAT:

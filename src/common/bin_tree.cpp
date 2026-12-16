@@ -282,6 +282,12 @@ const char* elem_type_to_string(elem_type_e elem_type) {
         case TYPE_KEYWORD:
             return "keyword";
 
+        case TYPE_PARAM:
+            return "param";
+
+        case TYPE_FUN:
+            return "fun";
+
         case NAT:
         default:
             LOG_ERROR("Incorrect param");

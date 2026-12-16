@@ -4,9 +4,11 @@
 #include "../../include/common/symbol_table.h"
 
 keyword_names_s keyword_names[] = {
-        {"if",    IF_T,    sizeof("if")    - 1},
-        {"while", WHILE_T, sizeof("while") - 1},
-        {"init",  INIT_T,  sizeof("init")  - 1}
+        {"if",     IF_T,    sizeof("if")     - 1},
+        {"while",  WHILE_T, sizeof("while")  - 1},
+        {"init",   INIT_T,  sizeof("init")   - 1},
+        {"def",    DEF_T,   sizeof("def")    - 1},
+        {"return", RET_T,   sizeof("return") - 1}
 };
 
 error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const char* name, size_t addr) {

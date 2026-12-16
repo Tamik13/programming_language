@@ -31,34 +31,34 @@ int main () {
 
 
     bin_tree_dmp(&op_tree);
-
-    FILE* postorder_file = fopen("./src/postorder.txt", "w");
-
-    print_postorder(postorder_file, op_tree.root);
-
-    fclose(postorder_file);
-
-    char* str_postorder = NULL;
-    size_t str_size = read_to_buffer("./src/postorder.txt", &str_postorder);
-
-    bin_tree_s new_tree = {};
-    read_postorder(str_postorder + 1, str_size - 2, &new_tree.root);
-    new_tree.count_nodes = count_nodes(new_tree.root);
-
-
-
-    tables_s tables = {};
-    tables_init(&tables);
-
-    init_type(&new_tree, &tables, &new_tree.root);
-
-    bin_tree_dmp(&new_tree);
-
-    FILE* asm_file = fopen("./src/backend/code.asm", "w");
-
-    gen_asm(asm_file, &tables, &new_tree.root);
-
-    fclose(asm_file);
+//
+//     FILE* postorder_file = fopen("./src/postorder.txt", "w");
+//
+//     print_postorder(postorder_file, op_tree.root);
+//
+//     fclose(postorder_file);
+//
+//     char* str_postorder = NULL;
+//     size_t str_size = read_to_buffer("./src/postorder.txt", &str_postorder);
+//
+//     bin_tree_s new_tree = {};
+//     read_postorder(str_postorder + 1, str_size - 2, &new_tree.root);
+//     new_tree.count_nodes = count_nodes(new_tree.root);
+//
+//
+//
+//     tables_s tables = {};
+//     tables_init(&tables);
+//
+//     init_type(&new_tree, &tables, &new_tree.root);
+//
+//     bin_tree_dmp(&new_tree);
+//
+//     FILE* asm_file = fopen("./src/backend/code.asm", "w");
+//
+//     gen_asm(asm_file, &tables, &new_tree.root);
+//
+//     fclose(asm_file);
 
     free(text_info.string);
     free(text_info.token_arr);

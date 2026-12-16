@@ -7,15 +7,33 @@ typedef double bin_tree_elem;
 #define BNT_MDF "%lg"
 
 enum elem_type_e {
-    TYPE_KEYWORD, TYPE_STATE, TYPE_OP, TYPE_VAR, TYPE_FUN, TYPE_CONST, NAT
+    TYPE_KEYWORD = 0,
+    TYPE_STATE   = 1,
+    TYPE_OP      = 2,
+    TYPE_VAR     = 3,
+    TYPE_FUN     = 4,
+    TYPE_CONST   = 5,
+    TYPE_PARAM   = 6,
+    NAT          = 7
 };
 
 enum op_type_e {
-    OP_MUL, OP_PLUS, OP_MINUS, OP_DIV, OP_COS, OP_SIN, OP_EQU
+    OP_MUL   = 0,
+    OP_PLUS  = 1,
+    OP_MINUS = 2,
+    OP_DIV   = 3,
+    OP_COS   = 4,
+    OP_SIN   = 5,
+    OP_EQU   = 6,
 };
 
 enum keyword_e {
-    IF_K, WHILE_K, INIT_K
+    IF_K    = 0,
+    WHILE_K = 1,
+    INIT_K  = 2,
+    CALL_K  = 3,
+    DEF_K   = 4,
+    RET_K   = 5,
 };
 
 enum token_type_e {
@@ -24,20 +42,21 @@ enum token_type_e {
     MIN_T     = 2,
     DIV_T     = 3,
     CONST_T   = 4,
-    COS_T     = 5,
-    SIN_T     = 6,
-    RPAR_T    = 7,
-    LPAR_T    = 8,
-    SEMICOL_T = 9,
-    LBRA_T    = 10,
-    RBRA_T    = 11,
-    EOF_T     = 12,
-    IF_T      = 13,
-    INIT_T    = 14,
-    DEF_T     = 15,
-    IDENT_T   = 16,
-    WHILE_T   = 17,
-    EQU_T     = 18,
+    RPAR_T    = 5,
+    LPAR_T    = 6,
+    SEMICOL_T = 7,
+    LBRA_T    = 8,
+    RBRA_T    = 9,
+    EOF_T     = 10,
+    IF_T      = 11,
+    INIT_T    = 12,
+    IDENT_T   = 13,
+    WHILE_T   = 14,
+    EQU_T     = 15,
+    CALL_T    = 16,
+    DEF_T     = 17,
+    COMMA_T   = 18,
+    RET_T     = 19,
 };
 
 union token_data_u {
