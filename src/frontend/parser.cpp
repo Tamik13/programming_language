@@ -274,7 +274,7 @@ node_s* get_identifier(text_info_s* text_info) {
     if ((int)(text_info->cur_token - text_info->token_arr) > 0 && (*(text_info->cur_token - 1))->type == INIT_T) {
 
         var_table_add(text_info->var_table,            &text_info->var_table_size,
-                      &text_info->var_table_capacity, (*text_info->cur_token)->data.name);
+                      &text_info->var_table_capacity, (*text_info->cur_token)->data.name, 0); // TODO var_addr
 
         node_s* node = var_node((*text_info->cur_token)->data.name);
         text_info->cur_token++;

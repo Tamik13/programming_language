@@ -4,7 +4,7 @@
 #include "../include/frontend/parser.h"
 #include "../include/frontend/write.h"
 #include "../include/frontend/lexer.h"
-#include "../include/backend/reader.h"
+#include "../include/backend/postorder_to_asm.h"
 
 int main () {
     SAFE_CALL( log_start(), )
@@ -53,6 +53,12 @@ int main () {
     init_type(&new_tree, &tables, &new_tree.root);
 
     bin_tree_dmp(&new_tree);
+
+    FILE* asm_file = fopen("./src/backend/code.asm", "w");
+
+    gen_asm(asm_file, &tables, &new_tree.root);
+
+    fclose(asm_file);
 
     free(text_info.string);
     free(text_info.token_arr);

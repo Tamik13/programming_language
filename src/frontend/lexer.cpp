@@ -87,7 +87,7 @@ token_s* lex_const(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
     char*  end_num = NULL;
     double val     = strtod(text_info->cur_symbol, &end_num);
-    $(CUR_SYMBOL_ADDR)
+
     if (end_num == CUR_SYMBOL_ADDR) {
         return NULL;
     }

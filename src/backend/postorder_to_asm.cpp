@@ -35,8 +35,10 @@ void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
 
 
 void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
+    assert(op_tree != NULL);
     assert(tables != NULL);
     assert(node != NULL); // TODO разбить на функции
+    static size_t var_addr = 0;
 
     if ('0' <= (*node)->data.name[0] && (*node)->data.name[0] <= '9' ||
         ((*node)->data.name[0] == '-' && (*node)->data.name[1] != '\0')) {
@@ -112,7 +114,7 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
             case INIT_T:
                 (*node)->data.keyword = INIT_K;
                 (*node)->left->type = TYPE_VAR;
-                var_table_add(tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (*node)->left->data.name);
+                var_table_add(tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (*node)->left->data.name, var_addr++);
                 bin_tree_del(op_tree , &(*node)->right);
                 return;
 
@@ -124,6 +126,90 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
 
     init_type(op_tree, tables, &(*node)->left);
     init_type(op_tree, tables, &(*node)->right);
+
+    return;
+}
+
+
+void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
+    assert(tables != NULL);
+    assert(node != NULL);
+    static size_t label_id = 0; // TODO dsl
+
+    if ((*node) == NULL) return;
+
+    switch ((*node)->type) {
+
+        case TYPE_STATE:
+            gen_asm(asm_file, tables, &(*node)->left);
+            gen_asm(asm_file, tables, &(*node)->right);
+            return;
+
+        case TYPE_KEYWORD:
+            switch ((*node)->data.keyword) {
+
+                case IF_K: {
+                    size_t if_number = label_id++;
+                    gen_asm(asm_file, tables, &(*node)->left);
+                    fprintf(asm_file, "push 0\n");
+                    fprintf(asm_file, "je :endif%zu\n", if_number);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    fprintf(asm_file, ":endif%zu\n", if_number);
+                    return;
+                }
+                case INIT_K:
+                    return;
+
+                default:
+                    LOG_ERROR("incorrect switch");
+                    return;
+            }
+
+        case TYPE_OP:
+            switch ((*node)->data.op) {
+
+                case OP_MUL:
+                    gen_asm(asm_file, tables, &(*node)->left);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    fprintf(asm_file, "mul\n");
+                    return;
+
+                case OP_DIV:
+                    gen_asm(asm_file, tables, &(*node)->left);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    fprintf(asm_file, "div\n");
+                    return;
+
+                case OP_PLUS:
+                    gen_asm(asm_file, tables, &(*node)->left);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    fprintf(asm_file, "add\n");
+                    return;
+
+                case OP_MINUS:
+                    gen_asm(asm_file, tables, &(*node)->left);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    fprintf(asm_file, "push -1\n");
+                    fprintf(asm_file, "mul\n");
+                    fprintf(asm_file, "add\n");
+                    return;
+
+                default:
+                    LOG_ERROR("incorrect switch");
+                    return;
+            }
+
+        case TYPE_CONST:
+            fprintf(asm_file, "push %lg\n", (*node)->data.konst);
+            return;
+
+        case TYPE_VAR: {
+            var_s* var = find_var(tables->var_table, tables->var_table_size, (*node)->data.name);
+            fprintf(asm_file, "push [%zu]\n", var->addr);
+            return;
+        }
+
+    }
 
     return;
 }

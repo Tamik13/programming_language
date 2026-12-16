@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <assert.h>
 
-#include "../../include/stack.h"
+#include "../../include/common/stack.h"
 
 
 error_code_e stack_verify(stack_s* const stack) {

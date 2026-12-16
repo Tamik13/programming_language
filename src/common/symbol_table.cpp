@@ -9,7 +9,7 @@ keyword_names_s keyword_names[] = {
         {"init",  INIT_T,  sizeof("init")  - 1}
 };
 
-error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const char* name) {
+error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const char* name, size_t addr) {
     assert(table    != NULL);
     assert(name     != NULL);
     assert(size     != NULL);
@@ -29,6 +29,7 @@ error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const c
     }
 
     table[*size].name = name;
+    table[*size].addr = addr;
     *size += 1;
 
     return SUCCESS;
