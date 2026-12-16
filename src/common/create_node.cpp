@@ -114,7 +114,7 @@ node_s* m_one_node() {
     return const_node(-1);
 }
 
-node_s* var_node(char* name)  {
+node_s* var_node(const char* name)  {
     return new_node(TYPE_VAR, {.name = name}, NULL, NULL);
 }
 

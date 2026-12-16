@@ -3,8 +3,8 @@
 #include <fcntl.h>
 #include <assert.h>
 
-#include "../../include/stack.h"
-#include "../../include/commands.h"
+#include "../../include/common/stack.h"
+#include "../../include/backend/commands.h"
 
 const double EPSILON         = 1e-6;
 const size_t COUNT_REGISTERS = 8;

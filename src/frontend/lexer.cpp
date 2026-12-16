@@ -98,24 +98,11 @@ token_s* lex_const(text_info_s* text_info) {
 token_s* lex_keywords(text_info_s* text_info) {
     assert(text_info != NULL);
 
-    struct keyword_s {
-        const char* const name;
-        token_type_e      keyword;
-        size_t            len;
-    };
+    ssize_t keyword_num = find_keyword(CUR_SYMBOL_ADDR);
 
-    keyword_s keyword_names[] = {
-        {"if",    IF_T,    sizeof("if")    - 1},
-        {"while", WHILE_T, sizeof("while") - 1},
-        {"init",  INIT_T,  sizeof("init")  - 1}
-    };
-
-    for (size_t ind = 0; ind < sizeof(keyword_names) / sizeof(keyword_names[0]); ind++) {
-
-        if (is_str_equal(CUR_SYMBOL_ADDR, keyword_names[ind].name)) {
-            CUR_SYMBOL_ADDR += keyword_names[ind].len;
-            return new_token(keyword_names[ind].keyword, {});
-        }
+    if (keyword_num != -1) {
+        CUR_SYMBOL_ADDR += keyword_names[keyword_num].len;
+        return new_token(keyword_names[keyword_num].keyword, {});
     }
 
     return NULL;

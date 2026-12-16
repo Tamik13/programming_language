@@ -9,7 +9,6 @@
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
 #include "../../include/frontend/parser.h"
-#include "../../include/frontend/write.h"
 
 #define CUR_TOKEN        *text_info->cur_token // TODO DSL
 #define CUR_TOKEN_ADDR    text_info->cur_token
@@ -23,12 +22,6 @@ node_s* get_multiplicative_expression(text_info_s* text_info);
 node_s* get_primary_expression       (text_info_s* text_info);
 node_s* get_identifier               (text_info_s* text_info);
 node_s* get_const                    (text_info_s* text_info);
-
-error_code_e var_table_add(text_info_s* text_info, char* name);
-error_code_e fun_table_add(text_info_s* text_info, char* name);
-
-var_s* find_var(text_info_s* text_info, char* name);
-fun_s* find_fun(text_info_s* text_info, char* name);
 
 
 node_s* parser(text_info_s* text_info) {
@@ -58,7 +51,6 @@ error_code_e text_info_init(text_info_s* text_info) {
 
 
 node_s* get_statement_list(text_info_s* text_info) {
-    token_arr_dmp(text_info);
     node_s* first_state = new_node(TYPE_STATE, {}, get_statement(text_info), NULL);
     node_s** last_state = &first_state->right;
 
@@ -235,13 +227,16 @@ node_s* get_identifier(text_info_s* text_info) {
     }
 
     if ((int)(text_info->cur_token - text_info->token_arr) > 0 && (*(text_info->cur_token - 1))->type == INIT_T) {
-        var_table_add(text_info, (*text_info->cur_token)->data.name);
+
+        var_table_add(text_info->var_table,            &text_info->var_table_size,
+                      &text_info->var_table_capacity, (*text_info->cur_token)->data.name);
+
         node_s* node = var_node((*text_info->cur_token)->data.name);
         text_info->cur_token++;
         return node;
     }
 
-    var_s* var = find_var(text_info, (*text_info->cur_token)->data.name);
+    var_s* var = find_var(text_info->var_table, text_info->var_table_size, (*text_info->cur_token)->data.name);
 
     if (var == NULL) {
         syntax_error("undeclared identifier");
@@ -261,83 +256,6 @@ node_s* get_const(text_info_s* text_info) {
 
     LOG_OK("");
     return const_node(token->data.value);
-}
-
-
-error_code_e var_table_add(text_info_s* text_info, char* name) {
-    assert(text_info != NULL);
-    assert(name      != NULL);
-
-    if (text_info->var_table_size == text_info->var_table_capacity) {
-        var_s* new_var_table = (var_s*)realloc(text_info->var_table, text_info->var_table_capacity * 2);
-
-        if (new_var_table == NULL) {
-            LOG_ERROR("cant realloc var_table");
-            return ALLOCATION_ERROR;
-        }
-
-        text_info->var_table          = new_var_table;
-        text_info->var_table_capacity *= 2;
-    }
-
-    text_info->var_table[text_info->var_table_size].name = name;
-    text_info->var_table_size++;
-
-    return SUCCESS;
-}
-
-
-error_code_e fun_table_add(text_info_s* text_info, char* name) {
-    assert(text_info != NULL);
-    assert(name      != NULL);
-
-    if (text_info->fun_table_size == text_info->fun_table_capacity) {
-        fun_s* new_fun_table = (fun_s*)realloc(text_info->fun_table, text_info->fun_table_capacity * 2);
-
-        if (new_fun_table == NULL) {
-            LOG_ERROR("cant realloc fun_table");
-            return ALLOCATION_ERROR;
-        }
-
-        text_info->fun_table          = new_fun_table;
-        text_info->fun_table_capacity *= 2;
-    }
-
-    text_info->fun_table[text_info->fun_table_size].name = name;
-    text_info->fun_table_size++;
-
-    return SUCCESS;
-}
-
-
-var_s* find_var(text_info_s* text_info, char* name) {
-    assert(text_info != NULL);
-    assert(name      != NULL);
-
-    for (size_t ind = 0; ind < text_info->var_table_size; ind++) {
-
-        if (is_str_equal(text_info->var_table[ind].name, name)) {
-            return &text_info->var_table[ind];
-        }
-
-    }
-
-    return NULL;
-}
-
-
-fun_s* find_fun(text_info_s* text_info, char* name) {
-    assert(text_info != NULL);
-    assert(name      != NULL);
-
-    for (size_t ind = 0; ind < text_info->fun_table_size; ind++) {
-
-        if (is_str_equal(text_info->fun_table[ind].name, name)) {
-            return &text_info->fun_table[ind];
-        }
-    }
-
-    return NULL;
 }
 
 
@@ -404,24 +322,6 @@ size_t read_name(char* string, char* name_buffer, size_t ind, size_t size) {
     }
 
     return name_end - ind;
-}
-
-
-bool is_str_equal(const char* const first_str, const char* const second_str) {
-    assert(first_str  != NULL);
-    assert(second_str != NULL);
-    size_t ind = 0;
-
-    for (; first_str[ind] != '\0' && second_str[ind] != '\0'; ind++) {
-        if (first_str[ind] !=  second_str[ind]) {
-            return false;
-        }
-    }
-
-    if ( first_str[ind] != '\0' &&  !isspace(first_str[ind])) return false;
-    if (second_str[ind] != '\0' && !isspace(second_str[ind])) return false;
-
-    return true;
 }
 
 #undef CUR_SYMBOL_ADDR

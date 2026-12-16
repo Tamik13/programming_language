@@ -23,6 +23,8 @@ int main () {
     lexical_analysis(&text_info);
     text_info.cur_token = text_info.token_arr;
 
+    token_arr_dmp(&text_info);
+
     bin_tree_s op_tree  = {};
     op_tree.root        = parser(&text_info);
     op_tree.count_nodes = count_nodes(op_tree.root);
@@ -39,12 +41,15 @@ int main () {
     char* str_postorder = NULL;
     size_t str_size = read_to_buffer("./src/postorder.txt", &str_postorder);
 
-    $(str_postorder)
     bin_tree_s new_tree = {};
     read_postorder(str_postorder + 1, str_size - 2, &new_tree.root);
     new_tree.count_nodes = count_nodes(new_tree.root);
 
-    $(new_tree.root->type)
+    tables_s tables = {text_info.var_table, text_info.var_table_size, text_info.var_table_capacity,
+                       text_info.fun_table, text_info.fun_table_size, text_info.fun_table_capacity};
+
+    init_type(&new_tree, &tables, &new_tree.root);
+
     bin_tree_dmp(&new_tree);
 
     free(text_info.string);

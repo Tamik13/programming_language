@@ -158,7 +158,7 @@ void token_arr_dmp(const text_info_s* const text_info) {
     assert(text_info != NULL);
 
     for (size_t ind = 0; ind < text_info->count_tokens; ind++) {
-        LOG(token_to_str(text_info->token_arr[ind]));
+        LOG("%s -  %d", token_to_str(text_info->token_arr[ind]), text_info->token_arr[ind]->type);
     }
 
     return;

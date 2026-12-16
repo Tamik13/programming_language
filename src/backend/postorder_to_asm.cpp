@@ -1,0 +1,127 @@
+#include <stdio.h>
+#include <assert.h>
+
+#include "../../include/common/bin_tree.h"
+#include "../../include/common/create_node.h"
+#include "../../include/common/symbol_table.h"
+
+void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
+    assert(str_postorder != NULL);
+    *node = new_node(TYPE_VAR, {.name = NULL},  NULL, NULL);
+
+    for (size_t ind = 0; ind < str_size; ind++) {
+
+        if (str_postorder[ind] == '(') {
+
+            if ((*node)->data.name == NULL) {
+                (*node)->data.name = str_postorder;
+            }
+
+            str_postorder[ind] = '\0';
+
+            if ((*node)->left == NULL) read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->left);
+            else                       read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->right);
+
+        } else if (str_postorder[ind] == ')') {
+
+            (*node)->data.name = str_postorder;
+            (*node)->type = TYPE_VAR;
+            str_postorder[ind] = '\0';
+
+            return;
+        }
+    }
+}
+
+
+void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
+    assert(tables != NULL);
+    assert(node != NULL); // TODO разбить на функции
+
+    switch ((*node)->data.name[0]) {
+        case '+':
+            (*node)->type = TYPE_OP;
+            (*node)->data.op = OP_PLUS;
+            init_type(op_tree, tables, &(*node)->left);
+            init_type(op_tree, tables, &(*node)->right);
+            return;
+
+        case '-':
+            (*node)->type = TYPE_OP;
+            (*node)->data.op = OP_MINUS;
+            init_type(op_tree, tables, &(*node)->left);
+            init_type(op_tree, tables, &(*node)->right);
+            return;
+
+        case '*':
+            (*node)->type = TYPE_OP;
+            (*node)->data.op = OP_PLUS;
+            init_type(op_tree, tables, &(*node)->left);
+            init_type(op_tree, tables, &(*node)->right);
+            return;
+
+        case '/':
+            (*node)->type = TYPE_OP;
+            (*node)->data.op = OP_PLUS;
+            init_type(op_tree, tables, &(*node)->left);
+            init_type(op_tree, tables, &(*node)->right);
+            return;
+    }
+
+    if ('0' <= (*node)->data.name[0] && (*node)->data.name[0] <= '9') {
+        (*node)->type = TYPE_CONST;
+        (*node)->data.konst = strtod((*node)->data.name, NULL);
+        return;
+    }
+
+    if (is_str_equal((*node)->data.name, ";")) {
+        (*node)->type = TYPE_STATE;
+        init_type(op_tree, tables, &(*node)->left);
+        init_type(op_tree, tables, &(*node)->right);
+        return;
+    }
+
+    if (is_str_equal((*node)->data.name, "NULL")) {
+        bin_tree_del(op_tree , node);
+        return;
+    }
+
+    var_s* is_var = find_var(tables->var_table, tables->var_table_size, (*node)->data.name);
+
+    if (is_var != NULL) {
+        (*node)->type = TYPE_VAR;
+        return;
+    }
+
+    ssize_t is_keyword = find_keyword((*node)->data.name);
+
+    if (is_keyword != -1) {
+        (*node)->type = TYPE_KEYWORD;
+
+        switch (keyword_names[is_keyword].keyword) {
+            case IF_T:
+                (*node)->data.keyword = IF_K;
+                break;
+
+            case WHILE_T:
+                (*node)->data.keyword = WHILE_K;
+                break;
+
+            case INIT_T:
+                (*node)->data.keyword = INIT_K;
+                (*node)->left->type = TYPE_VAR;
+                var_table_add(tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (*node)->left->data.name);
+                bin_tree_del(op_tree , &(*node)->right);
+                return;
+
+            default:
+                LOG_ERROR("incorrect switch");
+                return;
+        }
+    }
+
+    init_type(op_tree, tables, &(*node)->left);
+    init_type(op_tree, tables, &(*node)->right);
+
+    return;
+}
