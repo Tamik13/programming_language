@@ -34,7 +34,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
     }
 
     while (CUR_SYMBOL_IND < text_info->str_size) {
-        $(CUR_SYMBOL)
+
         LAST_VOID_TOKEN = lex_const(text_info);
 
         if (LAST_VOID_TOKEN != NULL) {

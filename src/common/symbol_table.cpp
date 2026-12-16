@@ -79,14 +79,14 @@ var_s* find_var(var_s* table, size_t size, const char* name) {
 }
 
 
-fun_s* find_fun(text_info_s* text_info, char* name) {
-    assert(text_info != NULL);
-    assert(name      != NULL);
+fun_s* find_fun(fun_s* table, size_t size, const char* name) {
+    assert(table != NULL);
+    assert(name  != NULL);
 
-    for (size_t ind = 0; ind < text_info->fun_table_size; ind++) {
+    for (size_t ind = 0; ind < size; ind++) {
 
-        if (is_str_equal(text_info->fun_table[ind].name, name)) {
-            return &text_info->fun_table[ind];
+        if (is_str_equal(table[ind].name, name)) {
+            return &table[ind];
         }
     }
 

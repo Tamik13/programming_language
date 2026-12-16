@@ -41,6 +41,8 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
     assert(node != NULL); // TODO разбить на функции
     static size_t var_addr = 0;
 
+    if (*node == NULL) return;
+
     if ('0' <= (*node)->data.name[0] && (*node)->data.name[0] <= '9' ||
         ((*node)->data.name[0] == '-' && (*node)->data.name[1] != '\0')) {
 
@@ -126,6 +128,14 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
                 bin_tree_del(op_tree , &(*node)->right);
                 return;
 
+            case RET_T:
+                (*node)->data.keyword = RET_K;
+                break;
+
+            case DEF_T:
+                (*node)->data.keyword = DEF_K;
+                break;
+
             default:
                 LOG_ERROR("incorrect switch");
                 return;
@@ -167,6 +177,17 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
                 }
                 case INIT_K:
                     return;
+
+                case RET_K:
+                    fprintf(asm_file, "pop [rax]\n");
+                    return;
+
+                case DEF_K: {
+                    fun_s* fun = find_fun(tables->fun_table, tables->fun_table_size, ((*node)->left)->data.name);
+                    fprintf(asm_file, ":%s", fun->name);
+                    gen_asm(asm_file, tables, &(*node)->right);
+                    return;
+                }
 
                 default:
                     $(node_to_str(*node))

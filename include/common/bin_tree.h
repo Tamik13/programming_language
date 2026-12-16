@@ -31,9 +31,8 @@ enum keyword_e {
     IF_K    = 0,
     WHILE_K = 1,
     INIT_K  = 2,
-    CALL_K  = 3,
-    DEF_K   = 4,
-    RET_K   = 5,
+    DEF_K   = 3,
+    RET_K   = 4,
 };
 
 enum token_type_e {
@@ -53,10 +52,9 @@ enum token_type_e {
     IDENT_T   = 13,
     WHILE_T   = 14,
     EQU_T     = 15,
-    CALL_T    = 16,
-    DEF_T     = 17,
-    COMMA_T   = 18,
-    RET_T     = 19,
+    DEF_T     = 16,
+    COMMA_T   = 17,
+    RET_T     = 18,
 };
 
 union token_data_u {

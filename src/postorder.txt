@@ -1,1 +1,1 @@
-(;(init(x)(NULL))(;(=(x)(1))(;(*(x)(x))(;(init(xyx)(NULL))(;(=(xyx)(2))(;(/(xyx)(x))(;(if(/(x)(1))(;(+(x)(-2))(NULL)))(NULL))))))))
+(;(def(fun(arg(arp)(NULL))(NULL))(;(+(6)(7))(;(return(1)(NULL))(NULL))))(;(def(main(a)(NULL))(;(init(x)(NULL))(;(=(x)(1))(;(*(x)(x))(;(init(xyx)(NULL))(;(=(xyx)(2))(;(/(xyx)(x))(;(if(/(x)(1))(;(+(x)(-2))(NULL)))(;(return(0)(NULL))(NULL))))))))))(NULL)))

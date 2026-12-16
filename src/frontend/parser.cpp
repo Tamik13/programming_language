@@ -29,7 +29,7 @@ node_s* get_selection_statement      (text_info_s* text_info);
 node_s* get_additive_statement       (text_info_s* text_info);
 node_s* get_multiplicative_expression(text_info_s* text_info);
 node_s* get_primary_expression       (text_info_s* text_info);
-node_s* get_var_name               (text_info_s* text_info);
+node_s* get_identify                 (text_info_s* text_info);
 node_s* get_const                    (text_info_s* text_info);
 
 
@@ -108,7 +108,7 @@ error_code_e tables_init(tables_s* table) {
 node_s* get_function_list(text_info_s* text_info) {
     assert(text_info != NULL);
 
-    node_s*  node      = NULL;
+    node_s* node = NULL;
 
     while (CHECK_TOK(DEF_T)) {
         node = new_node(TYPE_STATE, {}, get_function_definition(text_info), node);
@@ -155,20 +155,24 @@ node_s* get_function_name(text_info_s* text_info) {
         return NULL;
     }
 
+    const char* name = (*text_info->cur_token)->data.name;
+
     if (CUR_TOKEN_IND > 0 && (*(text_info->cur_token - 1))->type == DEF_T) {
-
         fun_table_add(text_info->fun_table,            &text_info->fun_table_size,
-                      &text_info->fun_table_capacity, (*text_info->cur_token)->data.name);
+                    &text_info->fun_table_capacity,    name);
+    } else {
+        fun_s* fun = find_fun(text_info->fun_table, text_info->fun_table_size, name);
 
-        const char* name = (*text_info->cur_token)->data.name;
-        CUR_TOKEN_ADDR++;
-        node_s* params = get_function_params(text_info);
-        node_s* node = new_node(TYPE_FUN, {.name = name}, params, NULL);
-        return node;
+        if (fun == NULL) {
+            syntax_error(CUR_TOKEN, "undeclared fun");
+            return NULL;
+        }
     }
 
-    syntax_error(CUR_TOKEN, "expected function name");
-    return NULL;
+    CUR_TOKEN_ADDR++;
+    node_s* params = get_function_params(text_info);
+    node_s* node   = new_node(TYPE_FUN, {.name = name}, params, NULL);
+    return node;
 }
 
 
@@ -216,7 +220,7 @@ node_s* get_statement_list(text_info_s* text_info) {
     node_s* first_state = new_node(TYPE_STATE, {}, get_statement(text_info), NULL);
     node_s** last_state = &first_state->right;
 
-    while ((*text_info->cur_token)->type != RBRA_T && (*text_info->cur_token)->type != EOF_T) {
+    while (!CHECK_TOK(RBRA_T) && !CHECK_TOK(EOF_T)) {
         *last_state = new_node(TYPE_STATE, {}, get_statement(text_info), NULL);
         last_state = &(*last_state)->right;
     }
@@ -228,11 +232,11 @@ node_s* get_statement_list(text_info_s* text_info) {
 node_s* get_statement(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
-    if ((*text_info->cur_token)->type == IF_T) {
+    if (CHECK_TOK(IF_T)) {
         return get_selection_statement(text_info);
     }
 
-    if ((*text_info->cur_token)->type == INIT_T) {
+    if (CHECK_TOK(INIT_T)) {
         node_s* node = get_expression_statement(text_info);
         if ((*text_info->cur_token)->type != SEMICOL_T) syntax_error(CUR_TOKEN, "expected ;");
 
@@ -252,7 +256,7 @@ node_s* get_statement(text_info_s* text_info) {
 
     node_s* node = get_additive_statement(text_info);
 
-    if ((*text_info->cur_token)->type != SEMICOL_T) {
+    if (!CHECK_TOK(SEMICOL_T)) {
         syntax_error(CUR_TOKEN, "expected ;");
     }
 
@@ -269,7 +273,7 @@ node_s* get_expression_statement(text_info_s* text_info) {
     if ((*text_info->cur_token)->type == INIT_T) {
         text_info->cur_token++;
 
-        node_s* node = new_node(TYPE_KEYWORD, {.keyword = INIT_K}, get_var_name(text_info), NULL);
+        node_s* node = new_node(TYPE_KEYWORD, {.keyword = INIT_K}, get_identify(text_info), NULL);
         return node;
     }
 
@@ -281,7 +285,7 @@ node_s* get_expression_statement(text_info_s* text_info) {
 node_s* get_declaration_statement(text_info_s* text_info) {
     assert(text_info != NULL);
 
-    node_s* lhs = get_var_name(text_info);
+    node_s* lhs = get_identify(text_info);
 
     if ((*text_info->cur_token)->type != EQU_T) {
         syntax_error(CUR_TOKEN, "expected =");
@@ -396,7 +400,7 @@ node_s* get_primary_expression(text_info_s* text_info) {
         switch (token->type) {
 
             case IDENT_T:
-                return get_var_name(text_info);
+                return get_identify(text_info);
 
             case CONST_T:
                 return get_const(text_info);
@@ -410,10 +414,10 @@ node_s* get_primary_expression(text_info_s* text_info) {
 }
 
 
-node_s* get_var_name(text_info_s* text_info) {
+node_s* get_identify(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
-    if ((*text_info->cur_token)->type != IDENT_T) {
+    if (!CHECK_TOK(IDENT_T)) {
         syntax_error(CUR_TOKEN, "expected identifier");
         return NULL;
     }
@@ -430,13 +434,13 @@ node_s* get_var_name(text_info_s* text_info) {
 
     var_s* var = find_var(text_info->var_table, text_info->var_table_size, (*text_info->cur_token)->data.name);
 
-    if (var == NULL) {
-        syntax_error(CUR_TOKEN, "undeclared identifier");
-        return NULL;
+    if (var != NULL) {
+        text_info->cur_token++;
+        return var_node(var->name);
     }
 
-    text_info->cur_token++;
-    return var_node(var->name);
+
+    return get_function_name(text_info);
 }
 
 
