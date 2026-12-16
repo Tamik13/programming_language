@@ -1,1 +1,1 @@
-(;(init(x)(NULL))(;(if(+(x)(1))(+(x)(2)))(NULL)))
+(;(init(x)(NULL))(;(*(x)(x))(;(init(xyx)(NULL))(;(/(xyx)(x))(;(if(/(x)(1))(+(x)(2)))(NULL))))))

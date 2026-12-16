@@ -44,7 +44,53 @@ error_code_e text_info_init(text_info_s* text_info) {
 
     text_info->var_table_capacity = 2;
 
+    text_info->var_table_capacity = 2;
+    text_info->var_table_size     = 0;
+
     text_info->var_table = (var_s*)calloc(text_info->var_table_capacity, sizeof(var_s));
+
+    if (text_info->var_table == NULL) {
+        LOG_ERROR("cant calloc car_table");
+        return ALLOCATION_ERROR;
+    }
+
+    text_info->fun_table_capacity = 2;
+    text_info->fun_table_size     = 0;
+
+    text_info->fun_table = (fun_s*)calloc(text_info->fun_table_capacity, sizeof(fun_s));
+
+    if (text_info->fun_table == NULL) {
+        free(text_info->var_table);
+        LOG_ERROR("cant calloc car_table");
+        return ALLOCATION_ERROR;
+    }
+
+
+    return SUCCESS;
+}
+
+
+error_code_e tables_init(tables_s* table) {
+    table->var_table_capacity = 2;
+    table->var_table_size     = 0;
+
+    table->var_table = (var_s*)calloc(table->var_table_capacity, sizeof(var_s));
+
+    if (table->var_table == NULL) {
+        LOG_ERROR("cant calloc car_table");
+        return ALLOCATION_ERROR;
+    }
+
+    table->fun_table_capacity = 2;
+    table->fun_table_size     = 0;
+
+    table->fun_table = (fun_s*)calloc(table->fun_table_capacity, sizeof(fun_s));
+
+    if (table->fun_table == NULL) {
+        free(table->var_table);
+        LOG_ERROR("cant calloc car_table");
+        return ALLOCATION_ERROR;
+    }
 
     return SUCCESS;
 }
@@ -164,11 +210,10 @@ node_s* get_multiplicative_expression(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
 
     node_s* val    = get_primary_expression(text_info);
-    token_s* token = *text_info->cur_token;
 
-    while (token->type == MUL_T || token->type == DIV_T) {
+    while ((*text_info->cur_token)->type == MUL_T || (*text_info->cur_token)->type == DIV_T) {
 
-        if (token->type == MUL_T) {
+        if ((*text_info->cur_token)->type == MUL_T) {
             text_info->cur_token++;
             val = op_mul(val, get_primary_expression(text_info));
 

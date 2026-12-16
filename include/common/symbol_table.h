@@ -49,6 +49,8 @@ struct keyword_names_s {
 
 extern keyword_names_s keyword_names[];
 
+error_code_e tables_init(tables_s* table);
+
 error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const char* name);
 error_code_e fun_table_add(fun_s* table, size_t* size, size_t* capacity, const char* name);
 

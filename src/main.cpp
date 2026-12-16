@@ -45,8 +45,10 @@ int main () {
     read_postorder(str_postorder + 1, str_size - 2, &new_tree.root);
     new_tree.count_nodes = count_nodes(new_tree.root);
 
-    tables_s tables = {text_info.var_table, text_info.var_table_size, text_info.var_table_capacity,
-                       text_info.fun_table, text_info.fun_table_size, text_info.fun_table_capacity};
+
+
+    tables_s tables = {};
+    tables_init(&tables);
 
     init_type(&new_tree, &tables, &new_tree.root);
 

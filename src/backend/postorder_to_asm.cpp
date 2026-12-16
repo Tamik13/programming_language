@@ -55,14 +55,14 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
 
         case '*':
             (*node)->type = TYPE_OP;
-            (*node)->data.op = OP_PLUS;
+            (*node)->data.op = OP_MUL;
             init_type(op_tree, tables, &(*node)->left);
             init_type(op_tree, tables, &(*node)->right);
             return;
 
         case '/':
             (*node)->type = TYPE_OP;
-            (*node)->data.op = OP_PLUS;
+            (*node)->data.op = OP_DIV;
             init_type(op_tree, tables, &(*node)->left);
             init_type(op_tree, tables, &(*node)->right);
             return;
