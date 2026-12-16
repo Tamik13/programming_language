@@ -35,6 +35,13 @@ ssize_t lexical_analysis(text_info_s* text_info) {
 
     while (CUR_SYMBOL_IND < text_info->str_size) {
 
+        LAST_VOID_TOKEN = lex_const(text_info);
+
+        if (LAST_VOID_TOKEN != NULL) {
+                text_info->count_tokens++;
+                continue;
+        }
+
         switch (*text_info->cur_symbol) {
             case ' ':  case '\n': case '\t':
             case '\r': case '\v': case '\f':
@@ -51,12 +58,6 @@ ssize_t lexical_analysis(text_info_s* text_info) {
 
             case ';': LEX_TOKEN(SEMICOL_T) break;
 
-            case '0': case '1': case '2': case '3': case '4':
-            case '5': case '6': case '7': case '8': case '9':
-                LAST_VOID_TOKEN = lex_const(text_info);
-                text_info->count_tokens++;
-                break;
-
             default:
                 LAST_VOID_TOKEN = lex_keywords(text_info);
 
@@ -67,8 +68,12 @@ ssize_t lexical_analysis(text_info_s* text_info) {
 
                 LAST_VOID_TOKEN = lex_identifier(text_info);
 
-                if (LAST_VOID_TOKEN == NULL) return syntax_error("incorrect symbol");
-                text_info->count_tokens++;
+                if (LAST_VOID_TOKEN != NULL) {
+                        text_info->count_tokens++;
+                        continue;
+                }
+
+                return syntax_error("incorrect symbol");
         }
     }
 
@@ -80,12 +85,10 @@ ssize_t lexical_analysis(text_info_s* text_info) {
 
 token_s* lex_const(text_info_s* text_info) {
     assert(text_info != NULL); // TODO verify
-
     char*  end_num = NULL;
     double val     = strtod(text_info->cur_symbol, &end_num);
-
+    $(CUR_SYMBOL_ADDR)
     if (end_num == CUR_SYMBOL_ADDR) {
-        LOG_ERROR("not a num");
         return NULL;
     }
 

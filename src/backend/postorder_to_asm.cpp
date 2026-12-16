@@ -38,6 +38,14 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
     assert(tables != NULL);
     assert(node != NULL); // TODO разбить на функции
 
+    if ('0' <= (*node)->data.name[0] && (*node)->data.name[0] <= '9' ||
+        ((*node)->data.name[0] == '-' && (*node)->data.name[1] != '\0')) {
+
+        (*node)->type = TYPE_CONST;
+        (*node)->data.konst = strtod((*node)->data.name, NULL);
+        return;
+    }
+
     switch ((*node)->data.name[0]) {
         case '+':
             (*node)->type = TYPE_OP;
@@ -66,12 +74,6 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
             init_type(op_tree, tables, &(*node)->left);
             init_type(op_tree, tables, &(*node)->right);
             return;
-    }
-
-    if ('0' <= (*node)->data.name[0] && (*node)->data.name[0] <= '9') {
-        (*node)->type = TYPE_CONST;
-        (*node)->data.konst = strtod((*node)->data.name, NULL);
-        return;
     }
 
     if (is_str_equal((*node)->data.name, ";")) {
