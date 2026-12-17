@@ -19,7 +19,7 @@ enum cmd_num_e {
     JNE  = 17,
     CAL  = 18,
     RET  = 19,
-    HLC  = 22
+    HLC  = 20
 };
 
 struct command_s {
@@ -29,4 +29,4 @@ struct command_s {
     unsigned char ram:1;
 };
 
-#define COMMANDS_CNT 23
+#define COMMANDS_CNT 21

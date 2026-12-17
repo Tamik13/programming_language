@@ -1,1 +1,1 @@
-(;(NULL)(def(kill_lord_demon)(;(init(x)(NULL))(;(=(x)(1))(;(return(x)(NULL))(NULL))))))
+(;(NULL)(def(main)(;(init(x)(NULL))(;(=(x)(1))(;(print(x)(NULL))(;(return(x)(NULL))(NULL)))))))

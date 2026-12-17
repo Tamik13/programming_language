@@ -7,6 +7,8 @@
 #include "../../include/common/symbol_table.h"
 #include "../../include/frontend/write.h"
 
+
+
 bool del_null    (bin_tree_s* op_tree, tables_s* tables,node_s** node);
 bool init_const  (node_s** node);
 bool init_op     (bin_tree_s* op_tree, tables_s* tables, node_s** node);
@@ -88,7 +90,7 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
             return;
 
         case TYPE_OP:
-            gen_keyword(asm_file, tables, node);
+            gen_op(asm_file, tables, node);
             return;
 
         case TYPE_CONST:
@@ -264,6 +266,14 @@ bool init_keyword(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
                 break;
             }
 
+            case OUT_T:
+                (*node)->data.keyword = OUT_K;
+                break;
+
+            case IN_T:
+                (*node)->data.keyword = IN_K;
+                break;
+
             default:
                 return false;
         }
@@ -290,18 +300,23 @@ void gen_keyword(FILE* asm_file, tables_s* tables, node_s** node) {
         case IF_K: {
             size_t if_number = label_id++;
             gen_asm(asm_file, tables, &(*node)->left);
+
             fprintf(asm_file, "push 0\n");
-            fprintf(asm_file, "je :endif%zu\n", if_number);
+            fprintf(asm_file,  "je :endif%zu\n", if_number);
+
             gen_asm(asm_file, tables, &(*node)->right);
+
             fprintf(asm_file, ":endif%zu\n", if_number);
             return;
         }
         case INIT_K:
-            return ;
+            return;
 
         case RET_K:
             gen_asm(asm_file, tables, &(*node)->left);
-            fprintf(asm_file, "pop [rax]\n");
+
+            fprintf(asm_file, "pop rax\n");
+            fprintf(asm_file, "push rax\n");
             fprintf(asm_file, "ret\n");
             return;
 
@@ -311,13 +326,28 @@ void gen_keyword(FILE* asm_file, tables_s* tables, node_s** node) {
             assert(fun != NULL);
 
             fprintf(asm_file, ":%s\n", fun->name);
+
             gen_asm(asm_file, tables, &(*node)->right);
-            if (is_str_equal(fun->name, "main")) fprintf(asm_file, "hlc\n");
+
+            return;
+        }
+
+        case OUT_K:
+            gen_asm(asm_file, tables, &(*node)->left);
+            fprintf(asm_file, "out\n");
+            fprintf(asm_file, "pop rdx\n");
+            return;
+
+        case IN_K: {
+            assert((*node)->left->type == TYPE_VAR);
+            var_s* var = find_var(tables->var_table, tables->var_table_size, (*node)->left->data.name);
+            $((*node)->left->data.name)
+            fprintf(asm_file, "in\n");
+            fprintf(asm_file, "pop [%zu]\n", var->addr);
             return;
         }
 
         default:
-            $(node_to_str(*node))
             LOG_ERROR("incorrect switch");
             return;
     }
@@ -401,7 +431,7 @@ void gen_fun(FILE* asm_file, tables_s* tables, node_s** node) {
 
     gen_asm(asm_file, tables, &(*node)->left);
     fprintf(asm_file, "cal :%s\n", fun->name);
-    fprintf(asm_file, "pop rax\n");
+    fprintf(asm_file, "push rax\n");
 
     return;
 }

@@ -348,7 +348,7 @@ void comands_init(asm_cmd_s* const  commands) {
     const char* const names[COMMANDS_CNT] =  {"nac", "push",
     "pop", "add", "mul", "div", "out", "in", "sin",
     "cos", "sqr", "jmp", "ja",  "jb",  "je", "jae",
-    "jbe", "jne", "cal", "ret", "dmp", "wait", "hlc"};
+    "jbe", "jne", "cal", "ret", "hlc"};
 
     for (size_t cmd_num = 0; cmd_num < COMMANDS_CNT; cmd_num++) {
         commands[cmd_num].name   = names[cmd_num];

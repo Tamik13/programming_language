@@ -48,6 +48,9 @@ int main () {
 
     FILE* asm_file = fopen("./src/backend/code.asm", "w");
 
+    fprintf(asm_file, "cal :main\n");
+    fprintf(asm_file, "hlc\n");
+
     gen_asm(asm_file, &tables, &new_tree.root);
 
     fclose(asm_file);

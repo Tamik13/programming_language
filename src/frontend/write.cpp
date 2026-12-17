@@ -83,6 +83,12 @@ const char* token_to_str(const token_s* const token) {
         case COMMA_T:
             return ",";
 
+        case IN_T:
+            return "input";
+
+        case OUT_T:
+            return "print";
+
         default:
             LOG_ERROR("incorrect switch");
             return NULL;
@@ -113,6 +119,11 @@ const char* node_to_str(const node_s* const node) {
                 case RET_K:
                     return "return";
 
+                case OUT_K:
+                    return "print";
+
+                case IN_K:
+                    return "input";
 
                 default:
                     LOG_ERROR("incorrect switch");

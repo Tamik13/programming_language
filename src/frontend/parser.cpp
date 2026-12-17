@@ -242,6 +242,10 @@ node_s* get_statement(text_info_s* text_info) {
         return get_selection_statement(text_info);
     }
 
+    if (CHECK_TOK(OUT_T) || CHECK_TOK(IN_T)) {
+        return get_std_fun_statement(text_info);
+    }
+
     if (CHECK_TOK(INIT_T)) {
         node_s* node = get_expression_statement(text_info);
         if ((*text_info->cur_token)->type != SEMICOL_T) syntax_error(CUR_TOKEN, "expected ;");
@@ -273,12 +277,34 @@ node_s* get_statement(text_info_s* text_info) {
 }
 
 
-// node_s* get_std_fun_statement(text_info_s* text_info) {
-//     assert(text_info != NULL);
-//
-//
-//
-// }
+node_s* get_std_fun_statement(text_info_s* text_info) {
+    assert(text_info != NULL);
+
+    if (CHECK_TOK(OUT_T)) {
+        CUR_TOKEN_ADDR++;
+        node_s* node = new_node(TYPE_KEYWORD, {.keyword = OUT_K}, get_identify(text_info), NULL);
+
+        if (!CHECK_TOK(SEMICOL_T)) syntax_error(CUR_TOKEN, "expected ;");
+
+        CUR_TOKEN_ADDR++;
+
+        return node;
+    }
+
+    if (CHECK_TOK(IN_T)) {
+        CUR_TOKEN_ADDR++;
+        node_s* node = new_node(TYPE_KEYWORD, {.keyword = IN_K}, get_additive_statement(text_info), NULL);
+
+        if (!CHECK_TOK(SEMICOL_T)) syntax_error(CUR_TOKEN, "expected ;");
+
+        CUR_TOKEN_ADDR++;
+
+        return node;
+    }
+
+    syntax_error(CUR_TOKEN, "expected std fun");
+    return NULL;
+}
 
 
 node_s* get_expression_statement(text_info_s* text_info) {

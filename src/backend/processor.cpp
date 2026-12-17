@@ -190,6 +190,8 @@ error_code_e processor_execute_commands(cpu_s* const cpu) {
             break;
         }
 
+        log_dump_cpu(cpu);
+
         SAFE_CALL( cmd_funcs[(size_t)cpu->commands[cpu->pc].command.num].fun(cpu), )
     }
 
@@ -608,12 +610,12 @@ void log_dump_cpu(cpu_s* const cpu) {
     if (error_code == SUCCESS) {
         stack_dmp(&cpu->stack);
     } else {
-        LOG("\tstack cant be printed\n");
+        LOG("\tstack cant be printed");
     }
 
-    LOG("\tip            = %zu\n", cpu->pc);
-    LOG("\tcommands_size = %zu\n", cpu->commands_size);
-    LOG("\tcommands[%p] {\n",      cpu->commands);
+    LOG("\tip            = %zu", cpu->pc);
+    LOG("\tcommands_size = %zu", cpu->commands_size);
+    LOG("\tcommands[%p] {",      cpu->commands);
 
     for (size_t ind = 0; ind < cpu->commands_size; ind++) {
 
@@ -624,21 +626,15 @@ void log_dump_cpu(cpu_s* const cpu) {
              (JMP <= cpu->commands[ind].command.num && cpu->commands[ind].command.num <= CAL)) {
             LOG(" %lg", cpu->commands[ind].value);
         }
-
-        if (ind == cpu->pc) {
-            LOG(" <[");
-        }
-
-        LOG("\n");
     }
 
-    LOG("\t}\n");
-    LOG("\tregisters[%p] {\n", cpu->registers);
+    LOG("\t}");
+    LOG("\tregisters[%p] {", cpu->registers);
 
     for (size_t ind = 0; ind < COUNT_REGISTERS; ind++) {
-        LOG("\t\t[%zu] = %lg\n", ind, cpu->registers[ind]);
+        LOG("\t\t[%zu] = %lg", ind, cpu->registers[ind]);
     }
 
-    LOG("\t}\n");
-    LOG("}\n");
+    LOG("\t}");
+    LOG("}");
 }

@@ -12,7 +12,7 @@ keyword_names_s keyword_names[] = {
         {"def",    "квест",                           DEF_T,   sizeof("квест")    - 1},                          // квест
         {"return", "поднятие уровня",                 RET_T,   sizeof("поднятие уровня") - 1},                   // поднятие уровня
         {"print",  "экранизация",                     OUT_T,   sizeof("экранизация")   - 1},                     // экранизация
-        {"out",    "читай ранобэ",                    IN_T,    sizeof("читай ранобэ")  - 1}                      // читай ранобэ
+        {"input",  "читай ранобэ",                    IN_T,    sizeof("читай ранобэ")  - 1}                      // читай ранобэ
 };
 
 error_code_e var_table_add(var_s** table, size_t* size, size_t* capacity, const char* name) {
