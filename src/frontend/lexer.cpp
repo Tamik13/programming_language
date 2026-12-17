@@ -4,6 +4,8 @@
 #include <math.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <wchar.h>
+#include <wctype.h>
 
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
@@ -34,14 +36,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
     }
 
     while (CUR_SYMBOL_IND < text_info->str_size) {
-
-        LAST_VOID_TOKEN = lex_const(text_info);
-
-        if (LAST_VOID_TOKEN != NULL) {
-                text_info->count_tokens++;
-                continue;
-        }
-
+        $(CUR_SYMBOL_ADDR)
         switch (*text_info->cur_symbol) {
             case ' ':  case '\n': case '\t':
             case '\r': case '\v': case '\f':
@@ -63,6 +58,13 @@ ssize_t lexical_analysis(text_info_s* text_info) {
             case ';': LEX_TOKEN(SEMICOL_T) break;
 
             default:
+                LAST_VOID_TOKEN = lex_const(text_info);
+
+                if (LAST_VOID_TOKEN != NULL) {
+                        text_info->count_tokens++;
+                        continue;
+                }
+
                 LAST_VOID_TOKEN = lex_keywords(text_info);
 
                 if (LAST_VOID_TOKEN != NULL) {
@@ -122,6 +124,12 @@ token_s* lex_identifier(text_info_s* text_info) {
     const size_t MAX_NAME_SIZE = 30;
     char* name = (char*)calloc(MAX_NAME_SIZE, sizeof(char*));
     size_t name_size = read_name(text_info->string, name, CUR_SYMBOL_IND, text_info->str_size);
+
+    if (name_size == 0) {
+        syntax_error(LAST_VOID_TOKEN, "incorrect symbol");
+        return NULL;
+    }
+
     CUR_SYMBOL_ADDR += name_size;
 
     return new_token(IDENT_T, {.name = name});

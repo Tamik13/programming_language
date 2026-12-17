@@ -43,7 +43,8 @@ struct tables_s {
 };
 
 struct keyword_names_s {
-        const char* const name;
+        const char* const name_in_code;
+        const char* const name_in_tree;
         token_type_e      keyword;
         size_t            len;
 };
@@ -52,8 +53,8 @@ extern keyword_names_s keyword_names[];
 
 error_code_e tables_init(tables_s* table);
 
-error_code_e var_table_add(var_s* table, size_t* size, size_t* capacity, const char* name, size_t addr);
-error_code_e fun_table_add(fun_s* table, size_t* size, size_t* capacity, const char* name);
+error_code_e var_table_add(var_s** table, size_t* size, size_t* capacity, const char* name);
+error_code_e fun_table_add(fun_s** table, size_t* size, size_t* capacity, const char* name);
 
 var_s* find_var(var_s* table, size_t size, const char* name);
 fun_s* find_fun(fun_s* table, size_t size, const char* name);

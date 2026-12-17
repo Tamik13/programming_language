@@ -10,7 +10,7 @@ void print_postorder(FILE* file, node_s* node) {
 
     fprintf(file, "(%s", node_to_str(node));
 
-    if (node->left != NULL || node->left != NULL) {
+    if (node->left != NULL || node->right != NULL) {
         print_postorder(file, node->left);
         print_postorder(file, node->right);
     }

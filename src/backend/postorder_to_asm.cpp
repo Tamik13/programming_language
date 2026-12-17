@@ -6,7 +6,7 @@
 #include "../../include/common/symbol_table.h"
 #include "../../include/frontend/write.h"
 
-void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
+size_t read_postorder(char* str_postorder, size_t str_size, node_s** node) {
     assert(str_postorder != NULL);
     *node = new_node(TYPE_VAR, {.name = NULL},  NULL, NULL);
 
@@ -20,8 +20,8 @@ void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
 
             str_postorder[ind] = '\0';
 
-            if ((*node)->left == NULL) read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->left);
-            else                       read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->right);
+            if ((*node)->left == NULL) ind += read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->left);
+            else                       ind += read_postorder(str_postorder + ind + 1, str_size - ind - 1, &(*node)->right);
 
         } else if (str_postorder[ind] == ')') {
 
@@ -29,9 +29,11 @@ void read_postorder(char* str_postorder, size_t str_size, node_s** node) {
             (*node)->type = TYPE_VAR;
             str_postorder[ind] = '\0';
 
-            return;
+            return ind;
         }
     }
+
+    return 0;
 }
 
 
@@ -39,7 +41,6 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
     assert(op_tree != NULL);
     assert(tables != NULL);
     assert(node != NULL); // TODO разбить на функции
-    static size_t var_addr = 0;
 
     if (*node == NULL) return;
 
@@ -107,6 +108,15 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
         return;
     }
 
+    fun_s* is_fun = find_fun(tables->fun_table, tables->fun_table_size, (*node)->data.name);
+
+    if (is_fun != NULL) {
+        (*node)->type = TYPE_FUN;
+        init_type(op_tree, tables, &(*node)->left);
+        init_type(op_tree, tables, &(*node)->right);
+        return;
+    }
+
     ssize_t is_keyword = find_keyword((*node)->data.name);
 
     if (is_keyword != -1) {
@@ -124,7 +134,7 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
             case INIT_T:
                 (*node)->data.keyword = INIT_K;
                 (*node)->left->type = TYPE_VAR;
-                var_table_add(tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (*node)->left->data.name, var_addr++);
+                var_table_add(&tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (*node)->left->data.name);
                 bin_tree_del(op_tree , &(*node)->right);
                 return;
 
@@ -132,9 +142,20 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
                 (*node)->data.keyword = RET_K;
                 break;
 
-            case DEF_T:
+            case DEF_T: {
+                (*node)->left->type = TYPE_FUN;
                 (*node)->data.keyword = DEF_K;
+                fun_table_add(&tables->fun_table, &tables->fun_table_size, &tables->fun_table_capacity, (*node)->left->data.name);
+                assert((*node)->left != NULL);
+                node_s* param = (*node)->left->left;
+
+                while (param != NULL) {
+                    var_table_add(&tables->var_table, &tables->var_table_size, &tables->var_table_capacity, param->data.name);
+                    param = param->left;
+                }
+
                 break;
+            }
 
             default:
                 LOG_ERROR("incorrect switch");
@@ -152,7 +173,7 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
 void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
     assert(tables != NULL);
     assert(node   != NULL);
-    static size_t label_id = 0; // TODO dsl
+    static size_t label_id = 0;// TODO dsl
 
     if ((*node) == NULL) return;
 
@@ -179,13 +200,19 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
                     return;
 
                 case RET_K:
+                    gen_asm(asm_file, tables, &(*node)->left);
                     fprintf(asm_file, "pop [rax]\n");
+                    fprintf(asm_file, "ret\n");
                     return;
 
                 case DEF_K: {
+                    assert(((*node)->left)->type == TYPE_FUN);
                     fun_s* fun = find_fun(tables->fun_table, tables->fun_table_size, ((*node)->left)->data.name);
-                    fprintf(asm_file, ":%s", fun->name);
+                    assert(fun != NULL);
+
+                    fprintf(asm_file, ":%s\n", fun->name);
                     gen_asm(asm_file, tables, &(*node)->right);
+                    if (is_str_equal(fun->name, "main")) fprintf(asm_file, "hlc\n");
                     return;
                 }
 
@@ -244,7 +271,18 @@ void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
 
         case TYPE_VAR: {
             var_s* var = find_var(tables->var_table, tables->var_table_size, (*node)->data.name);
+            assert(var != NULL);
             fprintf(asm_file, "push [%zu]\n", var->addr);
+            return;
+        }
+
+        case TYPE_FUN: {
+            fun_s* fun = find_fun(tables->fun_table, tables->fun_table_size, (*node)->data.name);
+            assert(fun != NULL);
+
+            gen_asm(asm_file, tables, &(*node)->left);
+            fprintf(asm_file, "cal :%s\n", fun->name);
+            fprintf(asm_file, "pop rax\n");
             return;
         }
 

@@ -33,6 +33,8 @@ enum keyword_e {
     INIT_K  = 2,
     DEF_K   = 3,
     RET_K   = 4,
+    OUT_K   = 5,
+    IN_K    = 6
 };
 
 enum token_type_e {
@@ -55,6 +57,8 @@ enum token_type_e {
     DEF_T     = 16,
     COMMA_T   = 17,
     RET_T     = 18,
+    OUT_T     = 19,
+    IN_T      = 20,
 };
 
 union token_data_u {

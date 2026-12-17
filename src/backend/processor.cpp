@@ -79,7 +79,7 @@ int main() {
         return error_code;
     }
 
-    error_code = processor_load_program(&cpu, "./src/backend/bytecode.txt");
+    error_code = processor_load_program(&cpu, "/Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/src/backend/bytecode.txt");
     if (error_code != SUCCESS) {
         PRINT_ERROR(error_code);
         return error_code;
@@ -600,7 +600,7 @@ void log_dump_cpu(cpu_s* const cpu) {
     error_code_e error_code = INIT_VALUE;
 
 
-    LOG("FUNCTION: log_dump_cpu DATE:%s REASON: %s");
+    LOG("FUNCTION: log_dump_cpu");
     LOG("{");
 
     error_code = stack_verify(&cpu->stack);

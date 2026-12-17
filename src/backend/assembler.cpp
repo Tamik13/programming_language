@@ -1,13 +1,16 @@
-#include "../includes/debugging.h"
-#include "../includes/commands.h"
+#include <assert.h>
 #include <math.h>
 #include <fcntl.h>
+#include <string.h>
 
-#define INCORRECT_COMMAND(cmd, line)  fprintf(stderr, COLOR_TEXT("INCORRECT COMMAND ON",  RED_C) " %zu: <%s>\n", line, cmd);
-#define INCORRECT_REGISTER(reg, line) fprintf(stderr, COLOR_TEXT("INCORRECT REGISTER ON", RED_C) " %zu: <%s>\n", line, reg);
-#define INCORRECT_LABEL(label, line)  fprintf(stderr, COLOR_TEXT("INCORRECT LABEL ON",    RED_C) " %zu: <%s>\n", line, label);
+#include "../../include/common/debugging.h"
+#include "../../include/backend/commands.h"
 
-const char* const bytecode_file_name = "bytecode";
+#define INCORRECT_COMMAND(cmd, line)  fprintf(stderr, COLOR_TEXT("INCORRECT COMMAND ON",  RED_D) " %zu: <%s>\n", line, cmd);
+#define INCORRECT_REGISTER(reg, line) fprintf(stderr, COLOR_TEXT("INCORRECT REGISTER ON", RED_D) " %zu: <%s>\n", line, reg);
+#define INCORRECT_LABEL(label, line)  fprintf(stderr, COLOR_TEXT("INCORRECT LABEL ON",    RED_D) " %zu: <%s>\n", line, label);
+
+const char* const bytecode_file_name = "/Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/src/backend/bytecode.txt";
 const size_t      MAX_COMMAND_LEN    = 30;
 const double      EPSILON  = 1e-6;
 
@@ -47,7 +50,7 @@ char*  int_to_str(const int        num);
 int main(int argc, char* argv[]) {
 
     if (argc == 1) {
-        printf(COLOR_TEXT("The compiled file is not specified\n", RED_C));
+        printf(COLOR_TEXT("The compiled file is not specified\n", RED_D));
         return 1;
     }
 
@@ -78,21 +81,17 @@ error_code_e make_bytecode(context_s* context, const asm_cmd_s* const commands) 
     double        val                      = NAN;
     size_t        line                     = 0;
 
-    error_code = clear_bytecode_file();
-    if (error_code != SUCCESS) {
-        log_print_error(error_code, "make_bytecode: ERROR during clear\n");
-        return error_code;
-    }
+    SAFE_CALL( clear_bytecode_file(), );
 
     FILE* input_file = fopen(context->input_file_name, "r");
     if (input_file == NULL) {
-        log_print_error(ERROR_DURING_OPEN, "make_bytecode: ERROR during open\n");
+        LOG_ERROR("cant open input_file");
         return ERROR_DURING_OPEN;
     }
 
     FILE* bytecode_file = fopen(bytecode_file_name, "ab");
     if (bytecode_file == NULL) {
-        log_print_error(ERROR_DURING_OPEN, "write_in_bytecode_file: ERROR during open bytecode_file\n");
+        LOG_ERROR("error during open bytecode_file");
         return ERROR_DURING_OPEN;
     }
 
@@ -166,18 +165,18 @@ error_code_e make_bytecode(context_s* context, const asm_cmd_s* const commands) 
         error_code = write_in_bytecode_file(cmd, val, bytecode_file);
         if (error_code != SUCCESS) {
             fclose(input_file);
-            log_print_error(error_code, "processor_execute_commands: ERROR during write push\n");
+            LOG_ERROR("error during write push");
             return error_code;
         }
     }
 
     if (fclose(input_file) == EOF) {
-        log_print_error(ERROR_DURING_CLOSE, "processor_execute_commands: ERROR during close\n");
+        LOG_ERROR("error during close");
         return ERROR_DURING_CLOSE;
     }
 
     if (fclose(bytecode_file) == EOF) {
-        log_print_error(ERROR_DURING_CLOSE, "write_in_bytecode_file: ERROR during close bytecode_file\n");
+        LOG_ERROR("during close bytecode_file");
         return ERROR_DURING_CLOSE;
     }
 
@@ -202,14 +201,14 @@ error_code_e clear_bytecode_file() {
     const char header[] = "bin file with bytecode";
 
     if (bytecode_file == NULL) {
-        log_print_error(ERROR_DURING_OPEN, "write_in_bytecode_file: ERROR during open bytecode_file\n");
+        LOG_ERROR("error during open bytecode_file");
         return ERROR_DURING_OPEN;
     }
 
     fwrite(header, sizeof(header), 1, bytecode_file);
 
     if (fclose(bytecode_file) == EOF) {
-        log_print_error(ERROR_DURING_CLOSE, "write_in_bytecode_file: ERROR during close bytecode_file\n");
+        LOG_ERROR("error during close bytecode_file");
         return ERROR_DURING_CLOSE;
     }
 
@@ -226,7 +225,7 @@ error_code_e context_init(context_s* const context, const char* const input_file
     context->capacity        = 2;
 
     if (context->labels_table == NULL) {
-        log_print_error(ALLOCATION_ERROR, "context_init: ERROR during allocation\n");
+        LOG_ERROR("allocation error");
         return ALLOCATION_ERROR;
     }
 
@@ -245,13 +244,13 @@ error_code_e labels_table_init(context_s* const context) {
     new_label.name = (char*)calloc(MAX_COMMAND_LEN, sizeof(char));
 
     if (new_label.name == NULL) {
-        log_print_error(ALLOCATION_ERROR, "labels_table_init: ERROR during allocation\n");
+        LOG_ERROR("error during allocation\n");
         return ALLOCATION_ERROR;
     }
 
     FILE* input_file = fopen(context->input_file_name, "r");
     if (input_file == NULL) {
-        log_print_error(ERROR_DURING_OPEN, "labels_table_init: ERROR during open\n");
+        LOG_ERROR("error during open\n");
         return ERROR_DURING_OPEN;
     }
 
@@ -273,7 +272,7 @@ error_code_e labels_table_init(context_s* const context) {
 
 
     if (fclose(input_file) == EOF) {
-        log_print_error(ERROR_DURING_CLOSE, "labels_table_init: ERROR during close\n");
+        LOG_ERROR("error during close\n");
         return ERROR_DURING_CLOSE;
     }
 
@@ -287,7 +286,7 @@ error_code_e context_push(context_s* context, label_s label) {
     if (context->capacity == context->size) {
         label_s* new_table = (label_s*)realloc(context->labels_table, context->capacity * 2 * sizeof(label_s));
         if (new_table == NULL) {
-            log_print_error(ALLOCATION_ERROR, "context_push: ERROR during allocation\n");
+            LOG_ERROR("error during allocation\n");
             return ALLOCATION_ERROR;
         }
 
@@ -300,7 +299,7 @@ error_code_e context_push(context_s* context, label_s label) {
     context->size++;
 
     if (context->labels_table[context->size - 1].name == NULL) {
-        log_print_error(ALLOCATION_ERROR, "context_push: ERROR during strdup\n");
+        LOG_ERROR("error during strdup\n");
         return ALLOCATION_ERROR;
     }
 

@@ -215,6 +215,9 @@ void dot_init_node(FILE* const dot_file, const node_s* const node) {
     assert(dot_file != NULL);
     assert(node     != NULL);
 
+    // $((*node).type)
+    // $(node->data.keyword)
+
     if      (node->type == TYPE_OP)      fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" AQUA_HX          "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
     else if (node->type == TYPE_CONST)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" RED_HX           "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
     else if (node->type == TYPE_STATE)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" HONEY_YELLOW_HX  "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
