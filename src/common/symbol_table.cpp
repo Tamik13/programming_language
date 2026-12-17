@@ -1,9 +1,11 @@
 #include <assert.h>
 #include <ctype.h>
 #include <wchar.h>
-#include <wctype.h>
+#include <clocale>
 
 #include "../../include/common/symbol_table.h"
+
+bool isalpha_rus(wchar_t c);
 
 keyword_names_s keyword_names[] = {
         {"if",     "если хранить девственность до",   IF_T,    sizeof("если хранить девственность до")     - 1}, // если хранить девственность до
@@ -126,8 +128,8 @@ bool is_str_equal(const char* const first_str, const char* const second_str) {
         }
     }
 
-    if (iswalpha(first_str[ind])  || first_str[ind] == '_'  || isdigit(first_str[ind]))  return false;
-    if (iswalpha(second_str[ind]) || second_str[ind] == '_' || isdigit(second_str[ind])) return false;
+    if (isalpha(first_str[ind])  || first_str[ind] ==  '_' || isdigit(first_str[ind]))  return false;
+    if (isalpha(second_str[ind]) || second_str[ind] == '_' || isdigit(second_str[ind])) return false;
 
     return true;
 }

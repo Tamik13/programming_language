@@ -24,7 +24,7 @@ clang++ -std=c++20 -O1 -g3 \
   ../PROGRAMMING_LANGUAGE/src/main.cpp \
   -o /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/bin/dbg_version
 
-../PROGRAMMING_LANGUAGE/bin/dbg_version
+../PROGRAMMING_LANGUAGE/bin/dbg_version /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/fib.txt
 
 clang++ ../PROGRAMMING_LANGUAGE/src/common/debugging.cpp \
         ../PROGRAMMING_LANGUAGE/src/backend/assembler.cpp \

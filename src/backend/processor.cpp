@@ -190,8 +190,6 @@ error_code_e processor_execute_commands(cpu_s* const cpu) {
             break;
         }
 
-        log_dump_cpu(cpu);
-
         SAFE_CALL( cmd_funcs[(size_t)cpu->commands[cpu->pc].command.num].fun(cpu), )
     }
 

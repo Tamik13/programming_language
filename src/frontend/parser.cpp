@@ -40,14 +40,14 @@ node_s* parser(text_info_s* text_info) {
 }
 
 
-error_code_e text_info_init(text_info_s* text_info) {
+error_code_e text_info_init(text_info_s* text_info, const char* const file_name) {
     assert(text_info != NULL);
 
     text_info->count_tokens   = 0;
     text_info->str_size       = 0;
     text_info->var_table_size = 0;
 
-    text_info->str_size   = read_to_buffer("./code.txt", &text_info->string);
+    text_info->str_size   = read_to_buffer(file_name, &text_info->string);
     text_info->cur_symbol = text_info->string;
 
     if (text_info->str_size == -1) {
