@@ -47,11 +47,16 @@ error_code_e text_info_init(text_info_s* text_info) {
     text_info->str_size       = 0;
     text_info->var_table_size = 0;
 
-    text_info->string    = NULL;
-    text_info->token_arr = NULL;
+    text_info->str_size   = read_to_buffer("./code.txt", &text_info->string);
+    text_info->cur_symbol = text_info->string;
 
-    text_info->cur_token  = NULL;
-    text_info->cur_symbol = NULL;
+    if (text_info->str_size == -1) {
+        LOG_ERROR("cant read ./code.txt");
+        return ERROR_DURING_READ;
+    }
+
+    text_info->token_arr = NULL;
+    text_info->cur_token = NULL;
 
     text_info->var_table_capacity = 2;
 
@@ -296,7 +301,7 @@ node_s* get_declaration_statement(text_info_s* text_info) {
 
     node_s* lhs = get_identify(text_info);
 
-    if (CHECK_TOK(EQU_T)) {
+    if (!CHECK_TOK(EQU_T)) {
         syntax_error(CUR_TOKEN, "expected =");
         return NULL;
     }

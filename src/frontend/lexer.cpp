@@ -4,8 +4,6 @@
 #include <math.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <wchar.h>
-#include <wctype.h>
 
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
@@ -36,7 +34,7 @@ ssize_t lexical_analysis(text_info_s* text_info) {
     }
 
     while (CUR_SYMBOL_IND < text_info->str_size) {
-        $(CUR_SYMBOL_ADDR)
+
         switch (*text_info->cur_symbol) {
             case ' ':  case '\n': case '\t':
             case '\r': case '\v': case '\f':

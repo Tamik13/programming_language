@@ -6,19 +6,13 @@
 #include "../include/frontend/lexer.h"
 #include "../include/backend/postorder_to_asm.h"
 
+
+
 int main () {
     SAFE_CALL( log_start(), )
 
     text_info_s text_info = {};
     text_info_init(&text_info);
-
-    text_info.str_size   = read_to_buffer("./code.txt", &text_info.string);
-    text_info.cur_symbol = text_info.string;
-
-    if (text_info.str_size == -1) {
-        LOG_ERROR("cant read ./code.txt");
-        return ERROR_DURING_READ;
-    }
 
     lexical_analysis(&text_info);
     text_info.cur_token = text_info.token_arr;
