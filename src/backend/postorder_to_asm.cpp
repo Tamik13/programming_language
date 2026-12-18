@@ -24,6 +24,7 @@
 #define PUSH_RIGHT_ARGS gen_asm(asm_file, tables, &(*node)->right);
 
 #define CALL_FUN(fun) fprintf(asm_file, "cal :%s\n", fun);
+#define DEF_FUN(fun)  fprintf(asm_file, ":%s\n", fun);
 
 #define ADD fprintf(asm_file, "add\n");
 #define MUL fprintf(asm_file, "mul\n");
@@ -367,7 +368,7 @@ void gen_keyword(FILE* asm_file, tables_s* tables, node_s** node) {
             fun_s* fun = FIND_FUN(&(*node)->left);
             assert(fun != NULL);
 
-            CALL_FUN(fun->name)
+            DEF_FUN(fun->name)
 
             const   size_t MAX_PARAMS  = 32;
             node_s* params[MAX_PARAMS] = {};
