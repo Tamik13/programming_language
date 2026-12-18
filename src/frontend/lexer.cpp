@@ -46,13 +46,13 @@ ssize_t lexical_analysis(text_info_s* text_info) {
             case '*': LEX_TOKEN(MUL_T)  break;
             case '/': LEX_TOKEN(DIV_T)  break;
             case '=': LEX_TOKEN(EQU_T)  break;
+
             case '{': LEX_TOKEN(LBRA_T) break;
             case '}': LEX_TOKEN(RBRA_T) break;
-
             case '(': LEX_TOKEN(LPAR_T) break;
             case ')': LEX_TOKEN(RPAR_T) break;
 
-            case ',': LEX_TOKEN(COMMA_T) break;
+            case ',': LEX_TOKEN(COMMA_T)   break;
             case ';': LEX_TOKEN(SEMICOL_T) break;
 
             default:

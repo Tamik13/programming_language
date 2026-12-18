@@ -82,7 +82,7 @@ error_code_e make_asm_file() {
         return ERROR_DURING_OPEN;
     }
 
-    fprintf(asm_file, "cal :main\n"
+    fprintf(asm_file, "cal :kill_lord_demon\n"
                       "hlc\n");
 
     gen_asm(asm_file, &tables, &new_tree.root);
