@@ -5,7 +5,6 @@
 #include <string.h>
 
 #include "../../include/common/bin_tree.h"
-#include "../../include/frontend/write.h"
 
 error_code_e bin_tree_assign(bin_tree_s* const bin_tree) {
     assert(bin_tree != NULL);
@@ -215,9 +214,6 @@ void dot_init_node(FILE* const dot_file, const node_s* const node) {
     assert(dot_file != NULL);
     assert(node     != NULL);
 
-    // $((*node).type)
-    // $(node->data.keyword)
-
     if      (node->type == TYPE_OP)      fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" AQUA_HX          "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
     else if (node->type == TYPE_CONST)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" RED_HX           "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
     else if (node->type == TYPE_STATE)   fprintf(dot_file, "\tnode%p [style=filled; shape=Mrecord;  fillcolor=\"" HONEY_YELLOW_HX  "\"; label= \" data: %s | type: %s\"]\n", (void*)node,  node_to_str(node), elem_type_to_string(node->type));
@@ -294,6 +290,108 @@ const char* elem_type_to_string(elem_type_e elem_type) {
         case NAT:
         default:
             LOG_ERROR("Incorrect param");
+            return NULL;
+    }
+}
+
+
+ssize_t count_nodes(node_s* node) {
+    if (node == NULL) {
+        return 0;
+    }
+
+    return count_nodes(node->left) + count_nodes(node->right) + 1;
+}
+
+const char* node_to_str(const node_s* const node) {
+    assert(node != NULL);
+
+    switch (node->type) {
+
+        case TYPE_KEYWORD:
+            switch (node->data.keyword) {
+
+                case IF_K:
+                    return "if";
+
+                case WHILE_K:
+                    return "while";
+
+                case INIT_K:
+                    return "init";
+
+                case DEF_K:
+                    return "def";
+
+                case RET_K:
+                    return "return";
+
+                case OUT_K:
+                    return "print";
+
+                case IN_K:
+                    return "input";
+
+                case SQRT_K:
+                    return "sqrt";
+
+                default:
+                    LOG_ERROR("incorrect switch");
+                    return NULL;
+            }
+
+        case TYPE_OP:
+            switch (node->data.op) {
+
+                case OP_MUL:
+                    return "*";
+
+                case OP_PLUS:
+                    return "+";
+
+                case OP_MINUS:
+                    return "-";
+
+                case OP_DIV:
+                    return "/";
+
+                case OP_COS:
+                    return "cos";
+
+                case OP_SIN:
+                    return "sin";
+
+                case OP_EQU:
+                    return "=";
+
+                default:
+                    LOG_ERROR("incorrect switch");
+                    return NULL;
+            }
+
+        case TYPE_CONST: {
+            const size_t MAX_STR_NUM_SIZE = 100;
+            char* str_num = (char*)calloc(MAX_STR_NUM_SIZE, sizeof(char));
+            snprintf(str_num, MAX_STR_NUM_SIZE, "%lg", node->data.konst);
+
+            return str_num;
+        }
+
+        case TYPE_STATE:
+            return ";";
+
+        case TYPE_VAR:
+            return node->data.name;
+
+        case TYPE_PARAM:
+            return node->data.name;
+
+        case TYPE_FUN:
+            return node->data.name;
+
+        case NAT:
+        default:
+            LOG_ERROR("incorrect switch");
             return NULL;
     }
 }

@@ -158,11 +158,3 @@ node_s* op_cos(node_s* first_node, node_s* second_node) {
     return new_node(TYPE_OP, {.op = OP_COS}, first_node, second_node);
 }
 
-
-ssize_t count_nodes(node_s* node) {
-    if (node == NULL) {
-        return 0;
-    }
-
-    return count_nodes(node->left) + count_nodes(node->right) + 1;
-}

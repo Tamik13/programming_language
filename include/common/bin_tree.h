@@ -34,7 +34,8 @@ enum keyword_e {
     DEF_K   = 3,
     RET_K   = 4,
     OUT_K   = 5,
-    IN_K    = 6
+    IN_K    = 6,
+    SQRT_K  = 7
 };
 
 enum token_type_e {
@@ -59,6 +60,7 @@ enum token_type_e {
     RET_T     = 18,
     OUT_T     = 19,
     IN_T      = 20,
+    SQRT_T    = 21,
 };
 
 union token_data_u {
@@ -105,5 +107,8 @@ void dot_init_edge     (FILE* const dot_file, const node_s* const first_node, co
 
 char        op_to_char  (unsigned long hash);
 const char* elem_type_to_string(elem_type_e   elem_type);
+
+ssize_t count_nodes     (node_s* node);
+const char* node_to_str (const node_s*  const node);
 
 #endif

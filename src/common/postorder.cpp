@@ -1,37 +1,18 @@
 #include <stdio.h>
 #include <assert.h>
 #include <ctype.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
 #include "../../include/common/symbol_table.h"
-#include "../../include/frontend/write.h"
+#include "../../include/common/postorder.h"
 
 #define FIND_VAR(node) find_var(tables->var_table, tables->var_table_size, (*node)->data.name)
 #define FIND_FUN(node) find_fun(tables->fun_table, tables->fun_table_size, (*node)->data.name)
 #define VAR_TABLE_ADD(node) var_table_add(&tables->var_table, &tables->var_table_size, &tables->var_table_capacity, (node)->data.name)
 #define FUN_TABLE_ADD(node) fun_table_add(&tables->fun_table, &tables->fun_table_size, &tables->fun_table_capacity, (node)->data.name)
-
-#define PUSH(val)  fprintf(asm_file, "push " #val "\n");
-#define POP(sours) fprintf(asm_file, "pop " #sours "\n");
-#define PUSH_RAM(addr) fprintf(asm_file, "push [%zu]\n", addr);
-#define POP_RAM(addr)  fprintf(asm_file, "pop [%zu]\n", addr);
-
-#define JE_IF_MARK(num) fprintf(asm_file,  "je :endif%zu\n", if_number);
-#define IF_MARK(num)    fprintf(asm_file, ":endif%zu\n", if_number);
-
-#define PUSH_LEFT_ARGS  gen_asm(asm_file, tables, &(*node)->left);
-#define PUSH_RIGHT_ARGS gen_asm(asm_file, tables, &(*node)->right);
-
-#define CALL_FUN(fun) fprintf(asm_file, "cal :%s\n", fun);
-#define DEF_FUN(fun)  fprintf(asm_file, ":%s\n", fun);
-
-#define ADD fprintf(asm_file, "add\n");
-#define MUL fprintf(asm_file, "mul\n");
-#define DIV fprintf(asm_file, "div\n");
-#define RET fprintf(asm_file, "ret\n");
-#define IN  fprintf(asm_file, "in\n");
-#define OUT fprintf(asm_file, "out\n");
 
 bool del_null    (bin_tree_s* op_tree, tables_s* tables,node_s** node);
 bool init_const  (node_s** node);
@@ -41,12 +22,7 @@ bool init_state  (bin_tree_s* op_tree, tables_s* tables, node_s** node);
 bool init_fun    (bin_tree_s* op_tree, tables_s* tables, node_s** node);
 bool init_keyword(bin_tree_s* op_tree, tables_s* tables, node_s** node);
 
-void gen_keyword(FILE* asm_file, tables_s* tables, node_s** node);
-void gen_op     (FILE* asm_file, tables_s* tables, node_s** node);
-void gen_var    (FILE* asm_file, tables_s* tables, node_s** node);
-void gen_fun    (FILE* asm_file, tables_s* tables, node_s** node);
-
-void gen_def(FILE* asm_file, tables_s* tables, node_s** node);
+// <---------------------- READ --------------------------->
 
 size_t read_postorder(char* str_postorder, size_t str_size, node_s** node) {
     assert(str_postorder != NULL);
@@ -94,48 +70,6 @@ void init_type(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
     if (init_fun    (op_tree, tables, node)) return;
 
     LOG_ERROR("incorrect type");
-    return;
-}
-
-
-void gen_asm(FILE* asm_file, tables_s* tables, node_s** node) {
-    assert(tables != NULL);
-    assert(node   != NULL);
-
-    if ((*node) == NULL) return;
-
-    switch ((*node)->type) {
-
-        case TYPE_STATE:
-            PUSH_LEFT_ARGS
-            PUSH_RIGHT_ARGS
-            return;
-
-        case TYPE_KEYWORD:
-            gen_keyword(asm_file, tables, node);
-            return;
-
-        case TYPE_OP:
-            gen_op(asm_file, tables, node);
-            return;
-
-        case TYPE_CONST:
-            fprintf(asm_file, "push %lg\n", (*node)->data.konst);
-            return;
-
-        case TYPE_VAR:
-            gen_var(asm_file, tables, node);
-            return;
-
-        case TYPE_FUN:
-            gen_fun(asm_file, tables, node);
-            return;
-
-        default:
-            LOG_ERROR(node_to_str(*node));
-            LOG_ERROR("incorrect switch");
-    }
-
     return;
 }
 
@@ -318,6 +252,9 @@ bool init_keyword(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
                 (*node)->data.keyword = IN_K;
                 break;
 
+            case SQRT_T:
+                (*node)->data.keyword = SQRT_K;
+
             default:
                 return false;
         }
@@ -331,191 +268,157 @@ bool init_keyword(bin_tree_s* op_tree, tables_s* tables, node_s** node) {
 }
 
 
-void gen_keyword(FILE* asm_file, tables_s* tables, node_s** node) {
-    assert(asm_file != NULL);
-    assert(tables   != NULL);
-    assert(node     != NULL);
-    assert(*node    != NULL);
+ssize_t read_to_buffer(const char* const file_name, char** buffer) {
+    assert(file_name != NULL);
 
-    static size_t label_id = 0;
+    size_t  size = 0;
+    ssize_t count_read = -1;
+    if (stat_get_size(file_name, &size) != SUCCESS) {
+        LOG_ERROR("incorrect file name");
+        return -1;
+    }
 
-    switch ((*node)->data.keyword) {
+    *buffer = (char*)calloc(size, sizeof(char));
+    if (*buffer == NULL) {
+        LOG_ERROR("error during buffer allocation");
+        return ALLOCATION_ERROR;
+    }
 
-        case IF_K: {
-            size_t if_number = label_id++;
+    int file = open(file_name, O_RDONLY);
 
-            PUSH_LEFT_ARGS;
-            PUSH(0)
-            JE_IF_MARK(if_number)
-            PUSH_RIGHT_ARGS;
-            IF_MARK(if_number)
+    if (file == -1) {
+        free(*buffer);
+        LOG_ERROR("cant open data_base");
+        return -1;
+    }
 
-            return;
+    if ((count_read = read(file, *buffer, size - 1)) == -1) {
+        LOG_ERROR("cant read data_base");
+        return -1;
+    }
+
+    if (count_read <= 0 || (size_t)count_read > size) {
+        LOG_ERROR("count_read > size or count_read <= 0");
+        close(file);
+        return -1;
+    }
+
+    if (close(file) == -1) {
+        LOG_ERROR("error during close data_base");
+    }
+
+    LOG_OK("");
+    return count_read;
+}
+
+// <---------------------- WRITE --------------------------->
+
+void print_postorder(FILE* file, node_s* node) {
+    if (node == NULL) {
+        fprintf(file, "(NULL)");
+        return;
+    }
+
+    fprintf(file, "(%s", node_to_str(node));
+
+    if (node->left != NULL || node->right != NULL) {
+        print_postorder(file, node->left);
+        print_postorder(file, node->right);
+    }
+
+    fprintf(file, ")");
+
+    return;
+}
+
+
+const char* token_to_str(const token_s* const token) {
+    assert(token != NULL);
+
+    switch (token->type) {
+        case MUL_T:
+            return "*";
+
+        case PL_T:
+            return "+";
+
+        case MIN_T:
+            return "-";
+
+        case DIV_T:
+            return "/";
+
+        case CONST_T: {
+            const size_t MAX_STR_NUM_SIZE = 100;
+            char* str_num = (char*)calloc(MAX_STR_NUM_SIZE, sizeof(char));
+            snprintf(str_num, MAX_STR_NUM_SIZE, "%lg", token->data.value);
+
+            return str_num;
         }
-        case INIT_K:
-            return;
 
-        case RET_K:
+        case RPAR_T:
+            return ")";
 
-            PUSH_LEFT_ARGS
-            POP(rax)
-            RET
+        case LPAR_T:
+            return "(";
 
-            return;
+        case SEMICOL_T:
+            return ";";
 
-        case DEF_K: {
-            assert(((*node)->left)->type == TYPE_FUN);
-            fun_s* fun = FIND_FUN(&(*node)->left);
-            assert(fun != NULL);
+        case IDENT_T:
+            return token->data.name;
 
-            DEF_FUN(fun->name)
+        case LBRA_T:
+            return "{";
 
-            const   size_t MAX_PARAMS  = 32;
-            node_s* params[MAX_PARAMS] = {};
-            size_t  count_params       = 0;
+        case RBRA_T:
+            return "}";
 
-            for (node_s* param = (*node)->left->left; param != NULL && count_params < MAX_PARAMS; param = param->left) {
-                params[count_params++] = param;
-            }
+        case EOF_T:
+            return "";
 
-            for (size_t ind = count_params; ind > 0; ind--) {
-                var_s* var = find_var(tables->var_table, tables->var_table_size, params[ind - 1]->data.name);
-                assert(var != NULL);
+        case IF_T:
+            return "if";
 
-                POP_RAM(var->addr)
-            }
+        case INIT_T:
+            return "init";
 
-            PUSH_RIGHT_ARGS
-            PUSH(0)
-            POP(rax)
-            RET
+        case EQU_T:
+            return "=";
 
-            return;
-        }
+        case DEF_T:
+            return "def";
 
-        case OUT_K:
+        case RET_T:
+            return "return";
 
-            PUSH_LEFT_ARGS
-            OUT
-            POP(rdx)
+        case COMMA_T:
+            return ",";
 
-            return;
+        case IN_T:
+            return "input";
 
-        case IN_K: {
-            assert((*node)->left->type == TYPE_VAR);
-            var_s* var = FIND_VAR(&(*node)->left);
+        case OUT_T:
+            return "print";
 
-            IN
-            POP_RAM(var->addr)
-
-            return;
-        }
+        case SQRT_T:
+            return "sqrt";
 
         default:
             LOG_ERROR("incorrect switch");
-            return;
+            return NULL;
     }
 }
 
 
-void gen_op(FILE* asm_file, tables_s* tables, node_s** node) {
-    assert(asm_file != NULL);
-    assert(tables   != NULL);
-    assert(node     != NULL);
-    assert(*node    != NULL);
+void token_arr_dmp(const text_info_s* const text_info) {
+    assert(text_info != NULL);
 
-    switch ((*node)->data.op) {
-
-        case OP_MUL:
-
-            PUSH_LEFT_ARGS
-            PUSH_RIGHT_ARGS
-            MUL
-
-            return;
-
-        case OP_DIV:
-
-            PUSH_LEFT_ARGS
-            PUSH_RIGHT_ARGS
-            DIV
-
-            return;
-
-        case OP_PLUS:
-
-            PUSH_LEFT_ARGS
-            PUSH_RIGHT_ARGS
-            ADD
-
-            return;
-
-        case OP_MINUS:
-
-            PUSH_LEFT_ARGS
-            PUSH_RIGHT_ARGS
-            PUSH(-1)
-            MUL
-            ADD
-
-            return;
-
-        case OP_EQU: {
-            assert((*node)->left->type == TYPE_VAR);
-            var_s* var = FIND_VAR(&(*node)->left);
-
-            PUSH_RIGHT_ARGS
-            POP_RAM(var->addr)
-
-            return;
-        }
-
-        default:
-            LOG_ERROR(node_to_str(*node));
-            LOG_ERROR("incorrect switch");
-            return;
+    for (size_t ind = 0; ind < text_info->count_tokens; ind++) {
+        LOG("%s  -  %d", token_to_str(text_info->token_arr[ind]), text_info->token_arr[ind]->type);
     }
 
     return;
 }
 
 
-void gen_var(FILE* asm_file, tables_s* tables, node_s** node) {
-    assert(asm_file != NULL);
-    assert(tables   != NULL);
-    assert(node     != NULL);
-    assert(*node    != NULL);
-
-    var_s* var = FIND_VAR(node);
-    assert(var != NULL);
-
-    PUSH_RAM(var->addr)
-
-    return;
-}
-
-
-void gen_fun(FILE* asm_file, tables_s* tables, node_s** node) {
-    assert(asm_file != NULL);
-    assert(tables   != NULL);
-    assert(node     != NULL);
-    assert(*node    != NULL);
-
-    fun_s* fun = FIND_FUN(node);
-    assert(fun != NULL);
-
-    for (size_t ind = 0; ind < tables->var_table_size; ind++) {
-        PUSH_RAM(tables->var_table[ind].addr);
-    }
-
-    PUSH_LEFT_ARGS
-    CALL_FUN(fun->name)
-
-    for (size_t ind = tables->var_table_size; ind > 0; ind--) {
-        POP_RAM(tables->var_table[ind - 1].addr)
-    }
-
-    PUSH(rax)
-
-    return;
-}

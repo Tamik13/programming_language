@@ -26,6 +26,4 @@ node_s* m_one_node();
 
 node_s* var_node(const char* node);
 
-ssize_t count_nodes(node_s* node);
-
 #endif

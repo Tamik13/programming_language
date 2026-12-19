@@ -2,14 +2,12 @@
 #include <assert.h>
 #include <string.h>
 #include <math.h>
-#include <unistd.h>
-#include <fcntl.h>
 #include <ctype.h>
 
 #include "../../include/common/bin_tree.h"
 #include "../../include/common/create_node.h"
-#include "../../include/frontend/write.h"
 #include "../../include/frontend/parser.h"
+#include "../../include/common/postorder.h"
 
 #define CUR_TOKEN       (*text_info->cur_token)
 #define CUR_TOKEN_ADDR  (text_info->cur_token)
@@ -81,32 +79,6 @@ error_code_e text_info_init(text_info_s* text_info, const char* const file_name)
         return ALLOCATION_ERROR;
     }
 
-
-    return SUCCESS;
-}
-
-
-error_code_e tables_init(tables_s* table) {
-    table->var_table_capacity = 2;
-    table->var_table_size     = 0;
-
-    table->var_table = (var_s*)calloc(table->var_table_capacity, sizeof(var_s));
-
-    if (table->var_table == NULL) {
-        LOG_ERROR("cant calloc car_table");
-        return ALLOCATION_ERROR;
-    }
-
-    table->fun_table_capacity = 2;
-    table->fun_table_size     = 0;
-
-    table->fun_table = (fun_s*)calloc(table->fun_table_capacity, sizeof(fun_s));
-
-    if (table->fun_table == NULL) {
-        free(table->var_table);
-        LOG_ERROR("cant calloc car_table");
-        return ALLOCATION_ERROR;
-    }
 
     return SUCCESS;
 }
@@ -431,6 +403,11 @@ node_s* get_primary_expression(text_info_s* text_info) {
         LOG_OK("");
         return val;
 
+    } if (CHECK_TOK(SQRT_T)) {
+        CUR_TOKEN_ADDR++;
+        node_s* node = new_node(TYPE_KEYWORD, {.keyword = SQRT_K}, get_additive_statement(text_info), NULL);
+
+        return node;
     } else {
         switch (CUR_TOKEN->type) {
 
@@ -531,50 +508,6 @@ node_s* get_const(text_info_s* text_info) {
 
     LOG_OK("");
     return const_node(token->data.value);
-}
-
-
-ssize_t read_to_buffer(const char* const file_name, char** buffer) {
-    assert(file_name != NULL);
-
-    size_t  size = 0;
-    ssize_t count_read = -1;
-    if (stat_get_size(file_name, &size) != SUCCESS) {
-        LOG_ERROR("incorrect file name");
-        return -1;
-    }
-
-    *buffer = (char*)calloc(size, sizeof(char));
-    if (*buffer == NULL) {
-        LOG_ERROR("error during buffer allocation");
-        return ALLOCATION_ERROR;
-    }
-
-    int file = open(file_name, O_RDONLY);
-
-    if (file == -1) {
-        free(*buffer);
-        LOG_ERROR("cant open data_base");
-        return -1;
-    }
-
-    if ((count_read = read(file, *buffer, size - 1)) == -1) {
-        LOG_ERROR("cant read data_base");
-        return -1;
-    }
-
-    if (count_read <= 0 || (size_t)count_read > size) {
-        LOG_ERROR("count_read > size or count_read <= 0");
-        close(file);
-        return -1;
-    }
-
-    if (close(file) == -1) {
-        LOG_ERROR("error during close data_base");
-    }
-
-    LOG_OK("");
-    return count_read;
 }
 
 

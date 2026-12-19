@@ -8,7 +8,7 @@
 #include "bin_tree.h"
 
 typedef double stack_element_t;                      // Введите между typedef и stack_element_t тип данных стека
-#define STK_MODIFIER    "%lg"                           // Введите после stk модификатор вывода типа данных стека
+#define STK_MODIFIER    "%lg"                        // Введите после stk модификатор вывода типа данных стека
 #define POISON_MODIFIER "%x"
 const   stack_element_t POISON = (double)0xBAADF00D; // Введите редко (желательно никогда не) встречающиеся значение в стеке
 

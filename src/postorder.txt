@@ -1,1 +1,7 @@
-(;(;(NULL)(def(fib(n)(NULL))(;(init(x)(NULL))(;(if(-(n)(1))(;(if(-(n)(2))(;(=(x)(+(fib(;(-(n)(1))(NULL))(NULL))(fib(;(-(n)(2))(NULL))(NULL))))(;(return(x)(NULL))(NULL))))(NULL)))(;(return(1)(NULL))(NULL))))))(def(kill_lord_demon)(;(init(ans)(NULL))(;(init(exp)(NULL))(;(input(exp)(NULL))(;(=(ans)(fib(;(exp)(NULL))(NULL)))(;(print(ans)(NULL))(;(return(0)(NULL))(NULL)))))))))
+(;
+    (;
+        (;
+            (NULL)
+            (def
+            (fib(n)(NULL))
+                    (;(init(x)(NULL))(;(if(-(n)(1))(;(if(-(n)(2))(;(=(x)(+(fib(;(-(n)(1))(NULL))(NULL))(fib(;(-(n)(2))(NULL))(NULL))))(;(return(x)(NULL))(NULL))))(NULL)))(;(return(1)(NULL))(NULL))))))(def(cycle(it)(NULL))(;(init(ans)(NULL))(;(init(nul)(NULL))(;(=(nul)(9999))(;(if(it)(;(=(ans)(cycle(;(-(it)(1))(NULL))(NULL)))(;(=(ans)(fib(;(it)(NULL))(NULL)))(;(print(it)(NULL))(;(print(ans)(NULL))(;(print(nul)(NULL))(;(return(0)(NULL))(NULL))))))))(;(return(0)(NULL))(NULL))))))))(def(kill_lord_demon)(;(init(ans)(NULL))(;(init(exp)(NULL))(;(input(exp)(NULL))(;(cycle(;(exp)(NULL))(NULL))(;(return(0)(NULL))(NULL))))))))

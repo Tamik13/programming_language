@@ -1,5 +1,3 @@
-clear
-
 clang++ -std=c++20 -O1 -g3 \
   -Wall -Wextra -Wpedantic \
   -Wconversion -Wsign-conversion -Wshadow-all \
@@ -17,11 +15,10 @@ clang++ -std=c++20 -O1 -g3 \
   ../PROGRAMMING_LANGUAGE/src/common/bin_tree.cpp \
   ../PROGRAMMING_LANGUAGE/src/common/create_node.cpp \
   ../PROGRAMMING_LANGUAGE/src/common/symbol_table.cpp \
-  ../PROGRAMMING_LANGUAGE/src/frontend/write.cpp \
+  ../PROGRAMMING_LANGUAGE/src/common/postorder.cpp \
   ../PROGRAMMING_LANGUAGE/src/frontend/lexer.cpp \
   ../PROGRAMMING_LANGUAGE/src/frontend/parser.cpp \
-  ../PROGRAMMING_LANGUAGE/src/backend/postorder_to_asm.cpp \
-  ../PROGRAMMING_LANGUAGE/src/main.cpp \
+  ../PROGRAMMING_LANGUAGE/src/frontend.cpp \
   -o /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/bin/dbg_version
 
-../PROGRAMMING_LANGUAGE/bin/dbg_version /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/fib.txt
+../PROGRAMMING_LANGUAGE/bin/dbg_version /Users/tamerlannagaev/prodva/PROGRAMMING_LANGUAGE/examples/fib.txt
